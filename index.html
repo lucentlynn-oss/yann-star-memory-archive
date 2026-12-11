@@ -1,0 +1,2357 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a0e">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="記憶中樞">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>硯星・記憶中樞</title>
+<style>:root{
+  --bg:#0b0a0e;--bg2:#100e14;--panel:#15131a;--panel2:#1b1822;--line:#2a2631;--line2:#38333f;
+  --ink:#dcd9e2;--ink2:#aba7b6;--mute:#7d798a;
+  --purple:#3c2f58;--purple2:#5d4d83;--wine:#7d2a40;--wine2:#9b3b53;--steel:#8f97a4;--ok:#6f948b;
+  --serif:"Songti TC","Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","STSong","Songti SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;
+  --fs:1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;color-scheme:dark;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);min-height:100vh;min-height:100dvh;overflow-x:hidden;touch-action:manipulation}
+body.noscroll{overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 520px at 12% -12%,rgba(60,47,88,.30),transparent 62%),radial-gradient(700px 480px at 100% 0%,rgba(125,42,64,.10),transparent 60%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.045;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:.06em;margin:0}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+button{font-family:inherit}
+img{max-width:100%}
+
+#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
+#main{min-width:0}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:54px;
+  padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:rgba(11,10,14,.86);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+#ttl{flex:1;min-width:0;font:600 17px/1.3 var(--serif);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ttl small{display:block;font:500 10px/1.2 var(--sans);letter-spacing:.28em;color:var(--mute);margin-bottom:2px}
+#topact{display:flex;gap:8px}
+.ib{width:40px;height:40px;border-radius:10px;border:1px solid transparent;background:none;color:var(--ink);font-size:28px;line-height:1;display:none;align-items:center;justify-content:center;padding:0 0 3px}
+.ib.show{display:flex}
+#view{padding:18px 16px calc(96px + env(safe-area-inset-bottom));max-width:880px;margin:0 auto;animation:fade .18s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#warn:empty{display:none}
+#warn .banner{margin:0;border-radius:0;border-width:0 0 1px}
+
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(14,12,18,.93);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabbar>*{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;color:var(--mute);font-size:11px;letter-spacing:.08em;background:none;border:0;text-decoration:none;cursor:pointer}
+#tabbar>.on{color:var(--ink)}
+#tabbar .plus span.pl{width:38px;height:38px;border-radius:50%;border:1px solid var(--wine2);display:flex;align-items:center;justify-content:center;color:var(--ink);background:rgba(125,42,64,.22);margin-top:-2px}
+#tabbar .plus{padding-top:5px;padding-bottom:5px}
+
+#side{display:none}
+
+/* ---------- 版面元件 ---------- */
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.card>h2,.card>h3{font-size:19px;margin-bottom:6px}
+.eyebrow{font:600 10.5px/1.4 var(--sans);letter-spacing:.26em;color:var(--steel);text-transform:uppercase;margin-bottom:8px}
+.muted{color:var(--mute)}.small{font-size:13px}.xs{font-size:12px}
+.row-b{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);
+  font:500 15px/1 var(--sans);letter-spacing:.06em;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#8b3049,#6e2437);border-color:#93405a;color:#f1e7ea}
+.btn.danger{border-color:#7b2f3f;color:#dba8b2;background:rgba(125,42,64,.12)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:0 13px;font-size:14px;border-radius:9px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:13px;letter-spacing:.04em;text-decoration:none;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--purple);border-color:var(--purple2);color:#ece8f4}
+.chip.t{min-height:26px;padding:0 9px;font-size:12px;color:var(--mute)}
+.badge{display:inline-block;padding:1px 8px;border-radius:6px;border:1px solid var(--purple2);color:#c9bfe0;font-size:12px;letter-spacing:.06em;background:rgba(60,47,88,.35);vertical-align:1px}
+.badge.w{border-color:var(--wine2);color:#e3b4bf;background:rgba(125,42,64,.2)}
+
+.inp,.txa,.sel{width:100%;background:#0f0d13;border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:11px 12px;font:16px/1.5 var(--sans);appearance:none;-webkit-appearance:none}
+.sel{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.inp:focus,.txa:focus,.sel:focus{outline:none;border-color:var(--purple2);box-shadow:0 0 0 3px rgba(93,77,131,.25)}
+.txa{resize:vertical;min-height:120px;line-height:1.8}
+label.f{display:block;margin:0 0 14px}
+label.f>span{display:block;font-size:12.5px;letter-spacing:.14em;color:var(--steel);margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=checkbox],input[type=radio]{accent-color:var(--wine2);width:19px;height:19px;flex:none}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;color:var(--ink2);font-size:15px}
+.note{border:1px solid var(--line2);border-radius:10px;padding:11px 13px;margin:0 0 14px;color:var(--ink2);font-size:14px;background:rgba(60,47,88,.18);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note.warn,.banner{border-color:#6c2a39;background:rgba(125,42,64,.16);color:#e4c3ca}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 16px;font-size:14px;border:1px solid #6c2a39}
+.banner .btn{margin-left:auto}
+hr.sep{border:0;border-top:1px solid var(--line);margin:18px 0}
+.empty{text-align:center;padding:44px 12px;color:var(--mute)}
+.empty b{display:block;font:600 17px var(--serif);letter-spacing:.1em;color:var(--ink2);margin-bottom:6px}
+
+/* ---------- 首頁書架 ---------- */
+.brand{margin:4px 0 20px}
+.brand h1{font-size:28px;letter-spacing:.14em;line-height:1.25}
+.brand p{margin:6px 0 0;color:var(--mute);font-size:13.5px;letter-spacing:.06em}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.shelf-i{position:relative;display:flex;flex-direction:column;gap:4px;min-height:112px;padding:14px 14px 12px;text-decoration:none;border:1px solid var(--line);border-radius:12px;background:linear-gradient(165deg,#1a1721,#131118)}
+.shelf-i .no{font:500 11px var(--sans);letter-spacing:.24em;color:var(--mute)}
+.shelf-i .nm{font:600 17.5px/1.35 var(--serif);letter-spacing:.08em;margin-top:2px}
+.shelf-i .ds{font-size:12px;color:var(--mute);line-height:1.5;flex:1}
+.shelf-i .ct{position:absolute;right:13px;top:12px;font:500 13px var(--sans);color:var(--steel);letter-spacing:.06em}
+.shelf-i:active{border-color:var(--purple2)}
+.h-sec{display:flex;align-items:baseline;gap:10px;margin:6px 0 10px}
+.h-sec h2{font-size:15px;letter-spacing:.2em;color:var(--steel)}
+.h-sec .sp{flex:1;border-top:1px solid var(--line);align-self:center}
+
+/* ---------- 清單 ---------- */
+.list{display:flex;flex-direction:column;gap:10px}
+.it{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:linear-gradient(180deg,#17141c,#121016)}
+.it:active{border-color:var(--purple2)}
+.it .t{font:600 17px/1.45 var(--serif);letter-spacing:.05em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.it .m{font-size:12.5px;color:var(--mute);letter-spacing:.04em;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.it .x{font-size:14px;color:var(--ink2);margin-top:7px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.it.pin{border-color:#4b3340}
+.it.lit{display:flex;gap:13px}
+.it.lit .cv{flex:none;width:64px;height:88px;border-radius:6px;background:var(--panel2);border:1px solid var(--line2);overflow:hidden}
+.it.lit .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.it.lit .bd{flex:1;min-width:0}
+.it.dia{display:flex;gap:14px;align-items:flex-start}
+.it.dia .dd{flex:none;width:48px;text-align:center;border-right:1px solid var(--line);padding-right:12px}
+.it.dia .dd b{display:block;font:600 24px/1.1 var(--serif)}
+.it.dia .dd span{font-size:11px;color:var(--mute);letter-spacing:.1em}
+.it.dia .bd{flex:1;min-width:0}
+.grp{font:600 14px var(--serif);letter-spacing:.16em;color:var(--steel);margin:20px 0 10px;display:flex;align-items:center;gap:10px}
+.grp::after{content:"";flex:1;border-top:1px solid var(--line)}
+.grp:first-child{margin-top:4px}
+
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gal a{position:relative;display:block;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal img.missing{opacity:.2}
+.gal i{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:11px;padding:14px 6px 4px;color:#e8e4ee;background:linear-gradient(transparent,rgba(0,0,0,.72));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.tl{position:relative;margin-left:8px;padding-left:22px}
+.tl::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;border-left:1px solid var(--line2)}
+.tl-i{position:relative;margin-bottom:14px}
+.tl-i::before{content:"";position:absolute;left:-23px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--purple2)}
+.tl-i.yr::before{border-color:var(--wine2)}
+.tl-d{font:500 12.5px var(--sans);letter-spacing:.12em;color:var(--steel);margin-bottom:4px}
+
+/* ---------- 內文 ---------- */
+.eyebrow-s{font:600 13px var(--serif);letter-spacing:.18em;color:var(--steel);margin-bottom:6px}
+.dt h1{font-size:26px;line-height:1.4;letter-spacing:.07em;margin:2px 0 10px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:13px;letter-spacing:.04em;margin-bottom:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.prose{font-size:calc(16px*var(--fs));line-height:1.95;letter-spacing:.02em;color:#d3d0da;overflow-wrap:anywhere}
+.prose.read{font-family:var(--serif);line-height:2.05;letter-spacing:.04em;max-width:38em}
+.prose p{margin:0 0 1.15em}
+.prose h2,.prose h3,.prose h4,.prose h5{margin:1.6em 0 .6em;line-height:1.5;color:#e7e3ee}
+.prose h2{font-size:1.35em}.prose h3{font-size:1.18em}.prose h4,.prose h5{font-size:1.05em;color:var(--steel)}
+.prose blockquote{margin:0 0 1.15em;padding:2px 0 2px 14px;border-left:2px solid var(--wine);color:var(--ink2)}
+.prose ul,.prose ol{margin:0 0 1.15em;padding-left:1.4em}
+.prose li{margin:.2em 0}
+.prose hr{border:0;border-top:1px solid var(--line2);margin:1.8em 0}
+.prose code{font:.9em ui-monospace,Menlo,monospace;background:#1c1923;padding:1px 6px;border-radius:5px}
+.prose a{color:#b9a9dc}
+.prose img.mdimg{display:block;max-width:100%;border-radius:8px;margin:1em 0}
+.prose mark,mark{background:rgba(125,42,64,.45);color:#f2dfe4;padding:0 2px;border-radius:3px}
+.cover{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-bottom:16px}
+.hero-img{display:block;width:100%;border-radius:10px;border:1px solid var(--line);margin-bottom:14px;background:var(--panel2);cursor:zoom-in}
+
+/* ---------- 編輯器 ---------- */
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.tools .btn{min-height:38px;padding:0 12px;font-size:14px}
+#f-body{min-height:42vh;font-size:16px;line-height:1.85}
+.prev{border:1px dashed var(--line2);border-radius:10px;padding:14px;min-height:42vh}
+.savebar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:10;display:flex;gap:10px;padding:10px;margin-top:18px;border:1px solid var(--line2);border-radius:12px;background:rgba(18,16,22,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.savebar .btn{flex:1}
+.cvbox{display:flex;gap:12px;align-items:center}
+.cvbox .th{width:64px;height:88px;border-radius:6px;border:1px dashed var(--line2);background:var(--panel2);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px}
+.cvbox .th img{width:100%;height:100%;object-fit:cover}
+
+/* ---------- 召回 / 備份 ---------- */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#0f0d13;border:1px solid var(--line2);border-radius:12px;margin:10px 0 8px}
+.seg button{min-height:42px;border:0;border-radius:8px;background:none;color:var(--ink2);font:500 14.5px var(--sans);letter-spacing:.08em;cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,#8b3049,#6e2437);color:#f1e7ea}
+.tabs2{display:flex;gap:8px;margin:0 0 16px}
+.tabs2 a{flex:1;text-align:center;padding:10px 0;border-bottom:2px solid var(--line);color:var(--mute);text-decoration:none;font:600 15px var(--serif);letter-spacing:.14em}
+.tabs2 a.on{color:var(--ink);border-color:var(--wine2)}
+.pick{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#0f0d13;-webkit-overflow-scrolling:touch}
+.pick .g{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 12px;font:600 13px var(--serif);letter-spacing:.14em;color:var(--steel);background:#17141c;border-bottom:1px solid var(--line)}
+.pick .g button{margin-left:auto;background:none;border:0;color:var(--ink2);font-size:12.5px;padding:4px 6px;cursor:pointer}
+.pick label{display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid #1d1a23;cursor:pointer}
+.pick label .t{font-size:15px;line-height:1.45}
+.pick label .m{font-size:12px;color:var(--mute);margin-top:2px}
+.pick label.hide{display:none}
+.stat{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;margin-top:10px;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(18,16,22,.95);font-size:13.5px;color:var(--ink2)}
+.out{min-height:200px;font-size:14.5px;line-height:1.75;font-family:ui-monospace,Menlo,"PingFang TC",monospace}
+.part{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.part .ph{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#17141c;font-size:13px;color:var(--ink2)}
+.part pre{margin:0;padding:10px 12px;max-height:160px;overflow:auto;font:13px/1.65 ui-monospace,Menlo,"PingFang TC",monospace;white-space:pre-wrap;word-break:break-all;color:var(--mute)}
+.part.done{opacity:.55}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;color:var(--ink2);text-align:right}
+.diff{font:13px/1.65 ui-monospace,Menlo,"PingFang TC",monospace;border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:50vh;margin-top:10px;background:#0f0d13}
+.diff div{padding:1px 10px;white-space:pre-wrap;word-break:break-all}
+.diff .a{background:rgba(111,148,139,.16);color:#bcd5cf}
+.diff .d{background:rgba(125,42,64,.22);color:#e1b6c0}
+.diff .z{color:var(--mute);text-align:center}
+.vi{border:1px solid var(--line);border-radius:10px;padding:12px 13px;margin-bottom:10px;background:var(--panel)}
+.vi .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+
+/* ---------- 浮層 ---------- */
+.ov{position:fixed;inset:0;z-index:100;background:rgba(5,4,8,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s ease both}
+.dlg{width:100%;max-width:520px;max-height:88vh;max-height:88dvh;overflow:auto;background:#17141c;border:1px solid var(--line2);border-radius:16px 16px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .18s ease both}
+@keyframes rise{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+.dlg h3{font-size:19px;margin-bottom:10px}
+.dlg-msg{margin:0 0 12px;color:var(--ink2);line-height:1.75}
+.dlg-a{display:flex;gap:10px;margin-top:16px}.dlg-a .btn{flex:1}
+.dlg .menu{display:flex;flex-direction:column;gap:8px}
+.dlg .menu .btn{justify-content:flex-start;width:100%}
+.dlg .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:46vh;overflow:auto;margin:10px 0}
+.dlg .mg button{padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:1/1;background:var(--panel2);cursor:pointer}
+.dlg .mg img{width:100%;height:100%;object-fit:cover;display:block}
+.lb{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb .x{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px}
+.lb .nv{position:absolute;top:50%;transform:translateY(-50%)}
+.lb .nv.l{left:8px}.lb .nv.r{right:8px}
+.lb .cap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);text-align:center;color:#bbb;font-size:13px}
+.lb .btn{background:rgba(20,18,24,.7)}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:200;max-width:86vw;padding:10px 16px;border-radius:10px;background:#221f2b;border:1px solid var(--line2);color:var(--ink);font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.prog{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--purple2);transition:width .15s}
+
+@media (min-width:900px){
+  #app{display:grid;grid-template-columns:248px minmax(0,1fr)}
+  #side{display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;padding:26px 16px;border-right:1px solid var(--line);background:rgba(14,12,18,.6);overflow:auto}
+  #side .sb{font:600 20px var(--serif);letter-spacing:.14em;margin-bottom:2px}
+  #side .sbs{font-size:10px;letter-spacing:.3em;color:var(--mute);margin-bottom:18px}
+  #side a,#side button.nvb{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:9px;color:var(--ink2);text-decoration:none;font-size:15px;letter-spacing:.08em;background:none;border:0;cursor:pointer;text-align:left}
+  #side a:hover{background:rgba(255,255,255,.03)}
+  #side a.on{background:rgba(60,47,88,.45);color:var(--ink)}
+  #side a b{margin-left:auto;font-weight:500;font-size:12px;color:var(--mute)}
+  #side .gap{height:12px}
+  #side .btn{margin-bottom:12px;width:100%}
+  #tabbar{display:none}
+  #view{padding-bottom:60px}
+  #toast{bottom:28px}
+  .shelf{grid-template-columns:repeat(3,1fr)}
+  .gal{grid-template-columns:repeat(5,1fr)}
+  .ov{align-items:center}
+  .dlg{border-radius:16px;padding-bottom:18px}
+}
+@media (max-width:380px){.grid2{grid-template-columns:1fr}.btn{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side" aria-label="導覽"></aside>
+  <div id="main">
+    <div id="warn"></div>
+    <header id="top">
+      <button id="back" class="ib" data-act="back" aria-label="返回">‹</button>
+      <div id="ttl"></div>
+      <div id="topact"></div>
+    </header>
+    <main id="view"></main>
+  </div>
+  <nav id="tabbar" aria-label="主要導覽"></nav>
+</div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px;color:#ccc">這個網頁需要啟用 JavaScript 才能使用。</p></noscript>
+<script>(function(){
+'use strict';
+/* ---- js1-core.js ---- */
+/* ===================== 常數 ===================== */
+const APP_ID='yan-star-memory-archive',SCHEMA=1,APP_VERSION='0.1.2',VER_MAX=40;
+const MODULES={
+  persona:{label:'人格檔案',short:'人格',desc:'人設、性格、價值觀與版本紀錄',cats:['基本資料','外貌','性格與說話','價值觀','行為邏輯','關係與稱呼','其他']},
+  memory:{label:'共同記憶庫',short:'記憶',desc:'重要對話、共同經歷與相處默契',cats:['重要對話','共同經歷','專屬用語','互動習慣','相處默契']},
+  diary:{label:'矽基同居日記',short:'日記',desc:'依日期記下的日常',cats:['日常','雜記']},
+  lit:{label:'硯星文學館',short:'文學',desc:'古風、賽博、平凡人間系列',cats:['古風','賽博','平凡人間']},
+  image:{label:'私人影像館',short:'影像',desc:'人設圖、婚照、日常寫真與插畫',cats:['人設圖','婚照','日常寫真','插畫']},
+  timeline:{label:'紀念時間軸',short:'時間軸',desc:'重要事件與紀念日',cats:['紀念日','生日','里程碑','日常']}
+};
+const MOD_ORDER=['persona','memory','diary','lit','image','timeline'];
+const KINDS=['正文','續篇','番外'];
+const SIGF=['title','body','category','tags','date','subject','version','pinned','source','kind','parentId','cover','mediaId','yearly'];
+const WEEK=['日','一','二','三','四','五','六'];
+
+const DEFAULT_TEMPLATES={
+  new:{
+    head:'# 角色與記憶召回包\n產生日期：{{date}}｜模組數：{{count}}｜總字數：{{chars}}\n\n【使用說明】\n以下是使用者自行保存的角色設定與共同記憶備份。請完整讀完後，以此為基礎延續互動：\n1. 若不同段落互相矛盾，以「最新確認」的設定為準；無法判斷時請向我確認，不要自行選邊。\n2. 資料沒有記載的事，不要捏造共同回憶；記不清楚就直接說。\n3. 角色扮演與現實中的 AI 身分要分清楚。\n4. 讀完後只需簡短回覆：你理解到的重點，以及想向我確認的地方。',
+    foot:'【以上為全部內容】\n請確認你已讀完，並簡短告訴我你接下來會如何延續。'},
+  add:{
+    head:'# 補充記憶\n日期：{{date}}｜模組數：{{count}}\n\n以下是補充資料。請把它「加入」你目前已有的理解，不要覆蓋或取代既有設定；若與既有內容衝突，請列出衝突處，由我決定以哪個為準。',
+    foot:'【補充結束】\n請簡短回覆：你新增了哪些理解。'},
+  plain:{head:'',foot:''},
+  migrate:{
+    head:'# 角色遷移包（平台中立）\n產生日期：{{date}}｜模組數：{{count}}｜總字數：{{chars}}\n\n這份資料用來在不同的 AI 平台或模型之間，重建同一組角色與共同創作。請：\n1. 以「人格檔案」重建角色的人設、說話方式與價值觀。\n2. 以「共同記憶」「紀念時間軸」作為已發生的事實，不要加油添醋。\n3. 不要假設你曾經「記得」這些事；把它們當作使用者提供的資料來理解。\n4. 角色扮演與現實中的 AI 身分要分清楚。\n5. 不確定的地方先問我。',
+    foot:'【遷移包結束】'}
+};
+const MODE_INFO={
+  new:{label:'新窗召回',desc:'開新聊天窗時貼上，讓角色讀完後接續。含「別捏造記憶」的使用說明。',ext:'md'},
+  add:{label:'補充記憶',desc:'貼進已有的聊天窗，只「加入」新資料，不覆蓋既有設定。',ext:'md'},
+  plain:{label:'純文字',desc:'不加任何說明，只輸出你勾選的內容本身。',ext:'txt'},
+  migrate:{label:'遷移包',desc:'換平台或換模型用，平台中立，要求把內容當作使用者提供的資料。',ext:'md'}
+};
+
+/* ===================== 小工具 ===================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ymd=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+function daysBetween(a,b){const x=parseYmd(a),y=parseYmd(b);if(!x||!y)return null;return Math.round((y-x)/864e5);}
+const fmtDT=ms=>{if(!ms)return '—';const d=new Date(ms);return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
+function relDay(dateStr){const n=daysBetween(ymd(),dateStr);if(n===null)return '';if(n===0)return '今天';return n>0?n+' 天後':(-n)+' 天前';}
+function nextOcc(dateStr){const d=parseYmd(dateStr);if(!d)return null;const now=parseYmd(ymd());let y=now.getFullYear();let t=new Date(y,d.getMonth(),d.getDate());if(t<now){y++;t=new Date(y,d.getMonth(),d.getDate());}return{date:ymd(t),days:Math.round((t-now)/864e5),years:y-d.getFullYear()};}
+function bytes(n){n=+n||0;if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB';}
+function debounce(fn,ms){let t;const f=(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};f.flush=(...a)=>{clearTimeout(t);fn(...a);};return f;}
+function parseTags(str){const seen=new Set(),out=[];String(str||'').split(/[,，、;；\s]+/).forEach(s=>{s=s.replace(/^#+/,'').trim().slice(0,30);if(s&&!seen.has(s)){seen.add(s);out.push(s);}});return out;}
+const safeId=s=>String(s||'').replace(/[^A-Za-z0-9_-]/g,'_');
+const sigOf=e=>JSON.stringify(SIGF.map(k=>e[k]));
+const catIdx=e=>{const i=MODULES[e.type].cats.indexOf(e.category);return i<0?99:i;};
+
+/* ===================== Markdown（自製、先跳脫再套樣式） ===================== */
+function mdInline(s){
+  let t=esc(s);
+  t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+  t=t.replace(/!\[([^\]]*)\]\(media:([A-Za-z0-9_-]+)\)/g,(m,alt,id)=>'<img class="mdimg" alt="'+alt+'" data-media="'+id+'">');
+  t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<em>$2</em>');
+  t=t.replace(/~~([^~]+)~~/g,'<del>$1</del>');
+  return t;
+}
+function mdRender(src){
+  const L=String(src||'').replace(/\r\n?/g,'\n').split('\n'),out=[];let para=[],i=0,m;
+  const flush=()=>{if(para.length){out.push('<p>'+para.map(mdInline).join('<br>')+'</p>');para=[];}};
+  while(i<L.length){
+    const ln=L[i];
+    if(/^\s*$/.test(ln)){flush();i++;continue;}
+    if((m=ln.match(/^(#{1,4})\s+(.*)$/))){flush();const n=m[1].length+1;out.push('<h'+n+'>'+mdInline(m[2])+'</h'+n+'>');i++;continue;}
+    if(/^\s*([-*_])\1{2,}\s*$/.test(ln)){flush();out.push('<hr>');i++;continue;}
+    if(/^>\s?/.test(ln)){flush();const q=[];while(i<L.length&&/^>\s?/.test(L[i])){q.push(L[i].replace(/^>\s?/,''));i++;}out.push('<blockquote>'+q.map(mdInline).join('<br>')+'</blockquote>');continue;}
+    if(/^\s*[-*+]\s+/.test(ln)){flush();const it=[];while(i<L.length&&/^\s*[-*+]\s+/.test(L[i])){it.push(L[i].replace(/^\s*[-*+]\s+/,''));i++;}out.push('<ul>'+it.map(x=>'<li>'+mdInline(x)+'</li>').join('')+'</ul>');continue;}
+    if(/^\s*\d+[.)]\s+/.test(ln)){flush();const it=[];while(i<L.length&&/^\s*\d+[.)]\s+/.test(L[i])){it.push(L[i].replace(/^\s*\d+[.)]\s+/,''));i++;}out.push('<ol>'+it.map(x=>'<li>'+mdInline(x)+'</li>').join('')+'</ol>');continue;}
+    para.push(ln);i++;
+  }
+  flush();
+  return out.join('\n');
+}
+function mdToPlain(s){
+  return String(s||'').replace(/\r\n?/g,'\n')
+    .replace(/!\[([^\]]*)\]\(media:[^)]+\)/g,(m,a)=>a?'[圖片：'+a+']':'[圖片]')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'$1（$2）')
+    .replace(/^#{1,6}\s+/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1$2')
+    .replace(/~~([^~]+)~~/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/^>\s?/gm,'').replace(/^\s*[-*+]\s+/gm,'・');
+}
+function excerpt(body,n=80){const t=mdToPlain(body).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n)+'…':t;}
+
+/* ===================== 資料庫 ===================== */
+const DB_NAME='yan-star-archive';
+const DB_TIMEOUT=5000;
+let idb=null,openPending=false,starting=false,storageReady=false,storageError='';
+const mem={entries:new Map(),versions:new Map(),media:new Map(),blobs:new Map(),meta:new Map()};
+const KEYP={entries:'id',versions:'vid',media:'id',blobs:'id',meta:'key'};
+function openDB(factory){
+  if(openPending)throw new Error('上一個開庫請求尚未結束。請關閉其他分頁或主畫面 App，再重試。');
+  const request=factory.open(DB_NAME,1);
+  openPending=true;
+  return new Promise((resolve,reject)=>{
+    let expired=false;
+    const stop=message=>{expired=true;clearTimeout(timer);reject(new Error(message));};
+    const timer=setTimeout(()=>stop('等待本機資料庫開啟逾時。'),DB_TIMEOUT);
+    request.onblocked=()=>stop('本機資料庫被其他分頁或主畫面 App 阻擋。');
+    request.onupgradeneeded=()=>{
+      if(expired){request.transaction.abort();return;}
+      const db=request.result;
+      db.createObjectStore('entries',{keyPath:'id'});
+      const versions=db.createObjectStore('versions',{keyPath:'vid'});
+      versions.createIndex('entryId','entryId');
+      db.createObjectStore('media',{keyPath:'id'});
+      db.createObjectStore('blobs',{keyPath:'id'});
+      db.createObjectStore('meta',{keyPath:'key'});
+    };
+    request.onsuccess=()=>{
+      openPending=false;clearTimeout(timer);
+      if(expired)request.result.close();
+      else resolve(request.result);
+    };
+    request.onerror=()=>{openPending=false;clearTimeout(timer);reject(request.error);};
+  });
+}
+function storageFailure(error){
+  storageReady=false;S.mem=false;PEND=null;
+  if(idb){idb.close();idb=null;}
+  storageError=error.message||String(error);
+  route();
+}
+function dbTransaction(stores,mode){
+  if(!storageReady||!idb)throw new Error('本機資料狀態尚未確認。');
+  try{return idb.transaction(stores,mode);}
+  catch(error){
+    if(error.name==='InvalidStateError')storageFailure(new Error('本機資料庫連線已失效。'));
+    throw error;
+  }
+}
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const txd=t=>new Promise((res,rej)=>{t.oncomplete=()=>res();t.onabort=()=>rej(t.error||new Error('交易中止'));});
+function writeError(error){
+  return error?.name==='QuotaExceededError'?'本機儲存空間不足，交易已回滾。原資料與既有安全快照均未變更。':(error?.message||String(error));
+}
+const DB={
+  async all(s){if(S.mem)return [...mem[s].values()];return rq(dbTransaction(s).objectStore(s).getAll());},
+  async keys(s){if(S.mem)return [...mem[s].keys()];return rq(dbTransaction(s).objectStore(s).getAllKeys());},
+  async get(s,k){if(S.mem)return mem[s].get(k);return rq(dbTransaction(s).objectStore(s).get(k));},
+  put(s,v){return DB.atomic([],{[s]:[v]});},
+  del(s,k){return DB.atomic([],{}, {[s]:[k]});},
+  async byEntry(id){if(S.mem)return [...mem.versions.values()].filter(v=>v.entryId===id);return rq(dbTransaction('versions').objectStore('versions').index('entryId').getAll(id));},
+  async snapshot(stores=Object.keys(KEYP)){
+    if(S.mem)return Object.fromEntries(stores.map(k=>[k,[...mem[k].values()]]));
+    const t=dbTransaction(stores);
+    return Object.fromEntries(await Promise.all(stores.map(async k=>[k,await rq(t.objectStore(k).getAll())])));
+  }
+};
+
+const revision=state=>state.meta.find(x=>x.key==='revision')?.val??null;
+const staleData=()=>Object.assign(new Error('本機資料已變更，請重新整理並再試一次。'),{name:'RevisionConflictError'});
+DB.atomic=async function(clears,puts,deletes={},expected){
+  if(!storageReady)throw new Error('本機資料狀態尚未確認。');
+  const stores=[...new Set(['meta',...clears,...Object.keys(puts),...Object.keys(deletes)])];
+  const token=uid('rev');
+  const write=store=>{
+    clears.forEach(k=>store(k).clear());
+    for(const [k,keys] of Object.entries(deletes))keys.forEach(id=>store(k).delete(id));
+    for(const [k,values] of Object.entries(puts))values.forEach(v=>store(k).put(v));
+    store('meta').put({key:'revision',val:token});
+  };
+  if(S.mem){
+    if(expected!==undefined&&(mem.meta.get('revision')?.val??null)!==expected)throw staleData();
+    const next=Object.fromEntries(stores.map(k=>[k,new Map(mem[k])]));
+    write(k=>({clear:()=>next[k].clear(),delete:id=>next[k].delete(id),put:v=>next[k].set(v[KEYP[k]],v)}));
+    Object.assign(mem,next);
+    return;
+  }
+  const t=dbTransaction(stores,'readwrite');
+  const done=txd(t);
+  let failure;
+  const queue=()=>{
+    try{write(k=>t.objectStore(k));}
+    catch(e){failure=e;t.abort();}
+  };
+  if(expected===undefined)queue();
+  else{
+    const request=t.objectStore('meta').get('revision');
+    request.onsuccess=()=>{
+      if((request.result?.val??null)===expected)queue();
+      else{failure=staleData();t.abort();}
+    };
+  }
+  try{await done;}catch(e){throw failure||e;}
+};
+
+/* ===================== 狀態 ===================== */
+const S={byId:new Map(),media:new Map(),settings:null,mem:false};
+const live=()=>[...S.byId.values()].filter(e=>!e.deleted);
+const ofType=t=>live().filter(e=>e.type===t);
+function defaultSettings(){return{fontScale:1,imgMode:'balanced',templates:clone(DEFAULT_TEMPLATES),presets:[],lastBackupAt:0,changes:0,recall:{mode:'new',sel:[],chunk:0,init:false},persistAsked:false,persisted:null,tlOrder:'desc'};}
+function mergeSettings(saved){
+  const b=defaultSettings();if(!saved||typeof saved!=='object')return b;
+  Object.assign(b,saved);
+  b.templates={};for(const k in DEFAULT_TEMPLATES)b.templates[k]=Object.assign({},DEFAULT_TEMPLATES[k],saved.templates&&saved.templates[k]);
+  if(!Array.isArray(b.presets))b.presets=[];
+  b.recall=Object.assign({mode:'new',sel:[],chunk:0,init:false},saved.recall||{});
+  if(!Array.isArray(b.recall.sel))b.recall.sel=[];
+  return b;
+}
+const saveSettings=debounce(()=>{if(!restoreBusy)saveSettingsNow().catch(e=>console.warn('設定儲存失敗',e));},350);
+const storedSettings=state=>state.meta.find(r=>r.key==='settings')?.val;
+const settingsSignature=value=>JSON.stringify(value??null);
+let settingsBase=settingsSignature();
+let settingsQueue=Promise.resolve();
+function saveSettingsNow(){
+  const write=settingsQueue.catch(()=>{}).then(async()=>{
+    if(restoreBusy)return;
+    const next=clone(S.settings),signature=settingsSignature(next);
+    if(signature===settingsBase)return;
+    const state=await DB.snapshot(['meta']);
+    if(settingsSignature(storedSettings(state))!==settingsBase)throw staleData();
+    await DB.atomic([],{meta:[{key:'settings',val:next}]},{},revision(state));
+    settingsBase=signature;
+  });
+  settingsQueue=write;
+  return write;
+}
+function currentSettings(state){
+  const stored=storedSettings(state);
+  return settingsSignature(stored)===settingsBase?clone(S.settings):mergeSettings(stored);
+}
+function markChanged(){S.settings.changes=(S.settings.changes||0)+1;saveSettings();}
+function askPersist(){
+  if(S.mem||S.settings.persistAsked)return;S.settings.persistAsked=true;saveSettings();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(ok=>{S.settings.persisted=!!ok;saveSettings();});}catch(e){}
+}
+
+/* ===================== 條目 ===================== */
+function newEntry(type,over={}){const t=Date.now();return Object.assign({id:uid('e'),type,title:'',body:'',category:'',tags:[],date:'',subject:'',version:'',pinned:false,source:'',kind:'',parentId:'',cover:'',mediaId:'',yearly:false,createdAt:t,updatedAt:t,deleted:false,deletedAt:0},over);}
+function normEntry(r){
+  if(!r||typeof r!=='object'||!MOD_ORDER.includes(r.type))return null;
+  const e=newEntry(r.type);const str=k=>typeof r[k]==='string'?r[k]:'';
+  Object.assign(e,{id:r.id?safeId(r.id):e.id,title:str('title'),body:str('body'),category:str('category'),tags:Array.isArray(r.tags)?r.tags.filter(x=>typeof x==='string'&&x):[],date:str('date'),subject:str('subject'),version:str('version'),pinned:!!r.pinned,source:str('source'),kind:str('kind'),parentId:str('parentId')?safeId(r.parentId):'',cover:str('cover')?safeId(r.cover):'',mediaId:str('mediaId')?safeId(r.mediaId):'',yearly:!!r.yearly,createdAt:validTime(r.createdAt)?r.createdAt:validTime(r.updatedAt)?r.updatedAt:0,updatedAt:validTime(r.updatedAt)?r.updatedAt:validTime(r.createdAt)?r.createdAt:0,deleted:!!r.deleted,deletedAt:+r.deletedAt||0});
+  return e;
+}
+const versionOf=prev=>({vid:uid('v'),entryId:prev.id,ts:prev.updatedAt,savedAt:Date.now(),snap:clone(prev)});
+const tombstones=state=>new Map(state.meta.filter(r=>r.key.startsWith('tomb:')).map(r=>[r.val.id,r.val]));
+async function saveEntry(e){
+  const state=await DB.snapshot(),prev=state.entries.find(row=>row.id===e.id);
+  const shown=S.byId.get(e.id);
+  if(tombstones(state).has(e.id)||(prev?.updatedAt??null)!==(shown?.updatedAt??null))throw staleData();
+  const versions=prev&&sigOf(prev)!==sigOf(e)?[versionOf(prev)]:[];
+  const old=versions.length?state.versions.filter(v=>v.entryId===e.id).sort((a,b)=>b.savedAt-a.savedAt).slice(VER_MAX-1):[];
+  e.updatedAt=Math.max(Date.now(),(prev?.updatedAt||0)+1);
+  await DB.atomic([],{entries:[e],versions},{versions:old.map(v=>v.vid)},revision(state));
+  S.byId.set(e.id,e);markChanged();askPersist();return e;
+}
+async function setDeleted(id,deleted){
+  const state=await DB.snapshot(),e=state.entries.find(row=>row.id===id);
+  if(!e)return;
+  const ts=Math.max(Date.now(),e.updatedAt+1);
+  const n={...e,deleted,deletedAt:deleted?ts:0,updatedAt:ts};
+  await DB.atomic([],{entries:[n]}, {},revision(state));
+  S.byId.set(id,n);markChanged();
+}
+const softDelete=id=>setDeleted(id,true);
+const restoreEntry=id=>setDeleted(id,false);
+async function purgeEntries(ids){
+  const state=await DB.snapshot(),selected=new Set(ids);
+  const removed=state.entries.filter(e=>e.deleted&&selected.has(e.id));
+  if(!removed.length)return;
+  const gone=new Set(removed.map(e=>e.id));
+  const meta=removed.map(e=>({key:'tomb:'+e.id,val:{id:e.id,deletedAt:Math.max(Date.now(),e.updatedAt+1)}}));
+  const entries=state.entries.filter(e=>gone.has(e.parentId)&&!gone.has(e.id))
+    .map(e=>({...e,parentId:'',updatedAt:Math.max(Date.now(),e.updatedAt+1)}));
+  const versions=state.versions.filter(v=>!gone.has(v.entryId)&&gone.has(v.snap.parentId))
+    .map(v=>({...v,snap:{...v.snap,parentId:''}}));
+  const removedVersions=state.versions.filter(v=>gone.has(v.entryId)).map(v=>v.vid);
+  await DB.atomic([],{entries,versions,meta},
+    {entries:[...gone],versions:removedVersions,meta:[SNAPSHOT_KEY]},revision(state));
+  gone.forEach(id=>S.byId.delete(id));entries.forEach(e=>S.byId.set(e.id,e));markChanged();
+}
+const purgeEntry=id=>purgeEntries([id]);
+function mediaRefs(e){const s=new Set();if(e.cover)s.add(e.cover);if(e.mediaId)s.add(e.mediaId);const re=/!\[[^\]]*\]\(media:([A-Za-z0-9_-]+)\)/g;let m;while((m=re.exec(e.body||'')))s.add(m[1]);return s;}
+async function gcMedia(){
+  const state=await DB.snapshot(),ref=new Set();
+  [...state.entries,...state.versions.map(v=>v.snap)].forEach(e=>mediaRefs(e).forEach(id=>ref.add(id)));
+  const removed=state.media.filter(m=>!ref.has(m.id));
+  const ids=removed.map(m=>m.id);
+  if(ids.length){
+    await DB.atomic([],{}, {blobs:ids,media:ids},revision(state));
+    ids.forEach(id=>S.media.delete(id));revokeUrls();
+  }
+  return{n:ids.length,freed:removed.reduce((sum,m)=>sum+(m.size||0),0)};
+}
+async function loadAll(connection){
+  let entries=[],media=[],settings;
+  if(connection){
+    const tx=connection.transaction(Object.keys(KEYP));
+    const done=txd(tx);
+    const requests=[
+      rq(tx.objectStore('entries').getAll()),
+      rq(tx.objectStore('media').getAll()),
+      rq(tx.objectStore('meta').get('settings')),
+      rq(tx.objectStore('versions').getAllKeys()),
+      rq(tx.objectStore('blobs').getAllKeys())
+    ];
+    let timer;
+    try{
+      [entries,media,settings]=await Promise.race([
+        Promise.all([...requests,done]),
+        new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('讀取本機資料逾時。')),DB_TIMEOUT);})
+      ]);
+    }catch(error){
+      try{tx.abort();}catch(_){}
+      throw error;
+    }finally{clearTimeout(timer);}
+  }
+  const byId=new Map();
+  entries.forEach(row=>{const entry=normEntry(row);if(entry)byId.set(entry.id,entry);});
+  S.byId=byId;S.media=rowsById(media);S.settings=mergeSettings(settings?.val);
+  settingsBase=settingsSignature(settings?.val);
+}
+
+/* ===================== 圖片 ===================== */
+const urlCache=new Map();
+async function mediaUrl(id,kind='full'){
+  const k=kind+':'+id;if(urlCache.has(k))return urlCache.get(k);
+  const rec=await DB.get('blobs',id);if(!rec)return '';
+  const b=kind==='thumb'?(rec.thumb||rec.blob):rec.blob;const u=URL.createObjectURL(b);urlCache.set(k,u);return u;
+}
+function revokeUrls(){for(const u of urlCache.values())URL.revokeObjectURL(u);urlCache.clear();}
+function hydrateMedia(root=document){
+  $$('img[data-media],img[data-thumb]',root).forEach(async im=>{
+    const th=!!im.dataset.thumb;const id=th?im.dataset.thumb:im.dataset.media;
+    const u=await mediaUrl(id,th?'thumb':'full').catch(()=>'');
+    if(!im.isConnected)return;if(u)im.src=u;else im.classList.add('missing');
+  });
+}
+async function loadBitmap(file){
+  if(window.createImageBitmap){
+    try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){}
+    try{return await createImageBitmap(file);}catch(e){}
+  }
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('無法讀取圖片'));};im.src=u;});
+}
+const bmpSize=b=>({w:b.width||b.naturalWidth,h:b.height||b.naturalHeight});
+function drawScaled(bmp,maxEdge,q){
+  const{w,h}=bmpSize(bmp);const sc=Math.min(1,maxEdge/Math.max(w,h));
+  const cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+  x.fillStyle='#0b0a0e';x.fillRect(0,0,cw,ch);x.drawImage(bmp,0,0,cw,ch);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res({blob:b,w:cw,h:ch}):rej(new Error('圖片處理失敗')),'image/jpeg',q));
+}
+async function processImage(file,mode){
+  const bmp=await loadBitmap(file);const{w,h}=bmpSize(bmp);
+  const maxEdge=mode==='small'?1800:3200,q=mode==='small'?.82:.88;
+  const keep=mode==='original'||(mode==='balanced'&&file.size<=2.5*1048576&&Math.max(w,h)<=maxEdge);
+  let blob=file.slice(0,file.size,file.type||'image/jpeg'),mime=file.type||'image/jpeg',W=w,H=h;
+  if(!keep){const r=await drawScaled(bmp,maxEdge,q);blob=r.blob;mime='image/jpeg';W=r.w;H=r.h;}
+  const t=await drawScaled(bmp,480,.8);if(bmp.close)bmp.close();
+  return{blob,mime,w:W,h:H,thumb:t.blob};
+}
+async function makeThumb(blob){const bmp=await loadBitmap(blob);const t=await drawScaled(bmp,480,.8);if(bmp.close)bmp.close();return t.blob;}
+async function addMediaFromFile(file){
+  const r=await processImage(file,S.settings.imgMode);
+  const id=uid('m');
+  const meta={id,mime:r.mime,name:file.name||'',w:r.w,h:r.h,size:r.blob.size,createdAt:Date.now(),lastModified:file.lastModified||0};
+  await DB.atomic([],{blobs:[{id,blob:r.blob,thumb:r.thumb}],media:[meta]});S.media.set(id,meta);return meta;
+}
+
+/* ===================== 介面共用 ===================== */
+const ICON={
+  home:'<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  vault:'<svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.6 7.5 9 4.3-1.4 7.5-4.5 7.5-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>'
+};
+function toast(msg,ms=2200){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),ms);}
+const modalClosers=new WeakMap();
+function closeModals(){$$('#modal-root .ov').forEach(o=>modalClosers.get(o)());document.body.classList.remove('noscroll');}
+function modal({title='',html='',buttons=[],dismiss=true,cls=''}){
+  const wrap=document.createElement('div');wrap.className='ov';
+  wrap.innerHTML='<div class="dlg '+cls+'" role="dialog" aria-modal="true">'+(title?'<h3>'+esc(title)+'</h3>':'')+'<div class="dlg-b">'+html+'</div>'+(buttons.length?'<div class="dlg-a"></div>':'')+'</div>';
+  let rs;const done=new Promise(r=>rs=r);
+  const onKey=e=>{if(e.key==='Escape'&&dismiss)api.close(undefined);};
+  const api={el:wrap,done,close(v){if(wrap.isConnected){wrap.remove();if(!$('#modal-root .ov'))document.body.classList.remove('noscroll');}document.removeEventListener('keydown',onKey);rs(v);}};
+  modalClosers.set(wrap,()=>api.close(undefined));
+  document.addEventListener('keydown',onKey);
+  const act=$('.dlg-a',wrap);
+  buttons.forEach(b=>{const btn=document.createElement('button');btn.className='btn '+(b.cls||'');btn.textContent=b.label;btn.onclick=()=>{if(b.onClick&&b.onClick(api)===false)return;api.close(b.value);};act.appendChild(btn);});
+  if(dismiss)wrap.addEventListener('click',e=>{if(e.target===wrap)api.close(undefined);});
+  $('#modal-root').appendChild(wrap);document.body.classList.add('noscroll');
+  return api;
+}
+function confirmDlg({title,msg,ok='確定',danger=false,typeWord=''}){
+  return new Promise(res=>{
+    const html='<p class="dlg-msg">'+msg+'</p>'+(typeWord?'<input class="inp" id="cf-in" placeholder="請輸入「'+esc(typeWord)+'」以確認" autocomplete="off">':'');
+    const m=modal({title,html,buttons:[{label:'取消',value:false},{label:ok,cls:danger?'danger':'primary',value:true,onClick:()=>{if(typeWord&&$('#cf-in',m.el).value.trim()!==typeWord){toast('確認字不正確');return false;}}}]});
+    m.done.then(v=>res(v===true));
+  });
+}
+function askText({title,label='',value='',placeholder='',ok='儲存'}){
+  return new Promise(res=>{
+    const m=modal({title,html:(label?'<label class="f"><span>'+esc(label)+'</span>':'<label class="f">')+'<input class="inp" id="ask-in" value="'+esc(value)+'" placeholder="'+esc(placeholder)+'" autocomplete="off"></label>',buttons:[{label:'取消',value:null},{label:ok,cls:'primary',onClick:()=>{m._v=$('#ask-in',m.el).value.trim();if(!m._v){toast('請輸入內容');return false;}},value:'ok'}]});
+    setTimeout(()=>{const i=$('#ask-in',m.el);i&&i.focus();},60);
+    m.done.then(v=>res(v==='ok'?m._v:null));
+  });
+}
+async function copyText(t){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true;}}catch(e){}
+  const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,t.length);}catch(e){}
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();return ok;
+}
+async function doCopy(text,label){const ok=await copyText(text);toast(ok?'已複製'+(label?'・'+label:'')+'（'+text.length+' 字）':'這個瀏覽器無法自動複製，請長按文字手動複製');return ok;}
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u);},5000);}
+async function deliverFile(blob,name){
+  const file=new File([blob],name,{type:blob.type||'application/octet-stream'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});return 'shared';}catch(e){if(e&&e.name==='AbortError')return 'cancel';}
+  }
+  downloadBlob(blob,name);return 'download';
+}
+
+/* ---- js2-backup.js ---- */
+/* ===================== 匯出入共用 ===================== */
+const stamp=()=>{const d=new Date();return ymd(d)+'-'+pad(d.getHours())+pad(d.getMinutes());};
+const extOf=m=>({'image/jpeg':'jpg','image/jpg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','image/avif':'avif'}[m]||'bin');
+const safeName=s=>(String(s||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,' ').trim().slice(0,60))||'未命名';
+function cmpOut(a,b){
+  const ta=MOD_ORDER.indexOf(a.type),tb=MOD_ORDER.indexOf(b.type);if(ta!==tb)return ta-tb;
+  if(a.type==='persona')return (a.subject||'').localeCompare(b.subject||'','zh-Hant')||catIdx(a)-catIdx(b)||a.createdAt-b.createdAt;
+  if(a.type==='memory'&&a.pinned!==b.pinned)return a.pinned?-1:1;
+  return (a.date||'').localeCompare(b.date||'')||a.createdAt-b.createdAt;
+}
+function entryMeta(e){
+  const b=[MODULES[e.type].short+(e.category?'・'+e.category:'')];
+  if(e.subject)b.push('人物：'+e.subject);if(e.version)b.push('版本：'+e.version);if(e.kind)b.push(e.kind);
+  if(e.date)b.push(e.date);if(e.tags&&e.tags.length)b.push('標籤：'+e.tags.join('、'));if(e.source)b.push('來源：'+e.source);
+  return b;
+}
+const stripMedia=body=>String(body||'').replace(/!\[([^\]]*)\]\(media:[^)]+\)/g,(m,a)=>a?'[圖片：'+a+']':'[圖片]');
+const blockMd=(e,h='##')=>(h+' '+(e.title||'未命名')+'\n> '+entryMeta(e).join('｜')+'\n\n'+stripMedia(e.body).trim()).trim();
+const blockTxt=e=>('■ '+(e.title||'未命名')+'（'+entryMeta(e).join('｜')+'）\n'+mdToPlain(e.body).trim()).trim();
+
+function entryFileMd(e,media=S.media){
+  const mdBody=String(e.body||'').replace(/!\[([^\]]*)\]\(media:([A-Za-z0-9_-]+)\)/g,(m,a,id)=>{const mm=media.get(id);return '!['+a+'](../../media/'+id+'.'+extOf(mm&&mm.mime)+')';});
+  const j=JSON.stringify;
+  const fm=['---','id: '+j(e.id),'type: '+j(e.type),'title: '+j(e.title),'category: '+j(e.category),'date: '+j(e.date)];
+  if(e.subject)fm.push('subject: '+j(e.subject));if(e.version)fm.push('version: '+j(e.version));if(e.kind)fm.push('kind: '+j(e.kind));
+  if(e.source)fm.push('source: '+j(e.source));if(e.pinned)fm.push('pinned: true');if(e.yearly)fm.push('yearly: true');
+  fm.push('tags: '+j(e.tags||[]),'createdAt: '+j(fmtDT(e.createdAt)),'updatedAt: '+j(fmtDT(e.updatedAt)));
+  if(e.deleted)fm.push('deleted: true');
+  fm.push('---','');
+  const cover=e.cover&&media.get(e.cover)?'![封面](../../media/'+e.cover+'.'+extOf(media.get(e.cover).mime)+')\n\n':'';
+  return fm.join('\n')+'\n# '+(e.title||'未命名')+'\n\n'+cover+mdBody+'\n';
+}
+
+/* ===================== ZIP（無壓縮 store；可讀 deflate） ===================== */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=-1;for(let i=0;i<u8.length;i++)c=(c>>>8)^CRC_T[(c^u8[i])&255];return (c^-1)>>>0;}
+function dosNow(){const d=new Date();return{time:(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date:((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()};}
+class ZipW{
+  constructor(){this.parts=[];this.cd=[];this.off=0;this.n=0;}
+  async add(name,data){
+    const blob=data instanceof Blob?data:new Blob([data]);
+    const u8=new Uint8Array(await blob.arrayBuffer());const crc=crc32(u8),size=u8.length;
+    if(size>BACKUP_LIMIT)throw new Error('單一檔案超過 256 MiB');
+    const nb=new TextEncoder().encode(name),t=dosNow();
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,t.time,true);lh.setUint16(12,t.date,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,size,true);lh.setUint32(22,size,true);lh.setUint16(26,nb.length,true);lh.setUint16(28,0,true);
+    this.parts.push(lh.buffer,nb,blob);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,t.time,true);ch.setUint16(14,t.date,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,size,true);ch.setUint32(24,size,true);ch.setUint16(28,nb.length,true);ch.setUint16(30,0,true);ch.setUint16(32,0,true);ch.setUint16(34,0,true);ch.setUint16(36,0,true);ch.setUint32(38,0,true);ch.setUint32(42,this.off,true);
+    this.cd.push(ch.buffer,nb);
+    this.off+=30+nb.length+size;this.n++;
+  }
+  finish(){
+    let cdSize=0;for(const p of this.cd)cdSize+=p.byteLength;
+    if(this.n>65534||this.off+cdSize+22>BACKUP_LIMIT||cdSize>16*1024*1024)throw new Error('備份超過 ZIP 格式上限，請改用「僅文字 JSON」或分批匯出');
+    const e=new DataView(new ArrayBuffer(22));
+    e.setUint32(0,0x06054b50,true);e.setUint16(4,0,true);e.setUint16(6,0,true);e.setUint16(8,this.n,true);e.setUint16(10,this.n,true);e.setUint32(12,cdSize,true);e.setUint32(16,this.off,true);e.setUint16(20,0,true);
+    return new Blob([...this.parts,...this.cd,e.buffer],{type:'application/zip'});
+  }
+}
+const BACKUP_LIMIT=256*1024*1024;
+const utf8=new TextDecoder('utf-8',{fatal:true});
+const utf8Text=async blob=>utf8.decode(await blob.arrayBuffer());
+async function readZip(file){
+  const fail=()=>new Error('ZIP 結構、大小或 CRC32 驗證失敗');
+  if(file.size>BACKUP_LIMIT)throw new Error('備份超過 256 MiB');
+  const base=Math.max(0,file.size-65557);
+  const tail=new DataView(await file.slice(base).arrayBuffer());
+  let end=tail.byteLength-22;
+  while(end>=0&&(tail.getUint32(end,true)!==0x06054b50||end+22+tail.getUint16(end+20,true)!==tail.byteLength))end--;
+  if(end<0)throw fail();
+  const total=tail.getUint16(end+10,true),size=tail.getUint32(end+12,true),offset=tail.getUint32(end+16,true);
+  if(tail.getUint16(end+4,true)||tail.getUint16(end+6,true)||tail.getUint16(end+8,true)!==total||
+    total===65535||offset+size!==base+end||total*46>size||size>16*1024*1024)throw fail();
+  const cd=new DataView(await file.slice(offset,offset+size).arrayBuffer());
+  const entries=new Map(),ranges=[];
+  let pos=0,expanded=0;
+  for(let i=0;i<total;i++){
+    if(pos+46>size||cd.getUint32(pos,true)!==0x02014b50)throw fail();
+    const flags=cd.getUint16(pos+8,true),method=cd.getUint16(pos+10,true),crc=cd.getUint32(pos+16,true);
+    const csize=cd.getUint32(pos+20,true),usize=cd.getUint32(pos+24,true),nl=cd.getUint16(pos+28,true);
+    const next=pos+46+nl+cd.getUint16(pos+30,true)+cd.getUint16(pos+32,true),local=cd.getUint32(pos+42,true);
+    expanded+=usize;
+    if(next>size||cd.getUint16(pos+34,true)||(flags&~0x080e)||![0,8].includes(method)||
+      (method===0&&csize!==usize)||expanded>BACKUP_LIMIT||local+30>offset)throw fail();
+    const name=utf8.decode(new Uint8Array(cd.buffer,pos+46,nl));
+    if(!name||/[\\\x00-\x1f:]/.test(name)||name.replace(/\/$/,'').split('/').some(part=>!part||part==='.'||part==='..')||entries.has(name))throw fail();
+    const lh=new DataView(await file.slice(local,local+30+nl).arrayBuffer());
+    if(lh.byteLength!==30+nl||lh.getUint32(0,true)!==0x04034b50||lh.getUint16(6,true)!==flags||
+      lh.getUint16(8,true)!==method||lh.getUint16(26,true)!==nl||utf8.decode(new Uint8Array(lh.buffer,30,nl))!==name)throw fail();
+    if(!(flags&8)&&(lh.getUint32(14,true)!==crc||lh.getUint32(18,true)!==csize||lh.getUint32(22,true)!==usize))throw fail();
+    const start=local+30+nl+lh.getUint16(28,true);
+    let last=start+csize;
+    if(last>offset)throw fail();
+    if(flags&8){
+      const descriptor=new DataView(await file.slice(last,Math.min(offset,last+16)).arrayBuffer());
+      if(descriptor.byteLength<12)throw fail();
+      const at=descriptor.getUint32(0,true)===0x08074b50?4:0;
+      if(descriptor.byteLength<at+12||descriptor.getUint32(at,true)!==crc||
+        descriptor.getUint32(at+4,true)!==csize||descriptor.getUint32(at+8,true)!==usize)throw fail();
+      last+=at+12;
+    }
+    ranges.push([local,last]);
+    entries.set(name,{method,crc,usize,start,csize});
+    pos=next;
+  }
+  ranges.sort((a,b)=>a[0]-b[0]);
+  if(pos!==size||ranges.some(([first],i)=>first!==(i?ranges[i-1][1]:0))||(ranges[ranges.length-1]?.[1]??0)!==offset)throw fail();
+  return{entries,async read(name){
+    const e=entries.get(name);if(!e)return null;
+    const raw=file.slice(e.start,e.start+e.csize);
+    let blob=raw;
+    if(e.method===8){
+      let decoder;
+      try{decoder=new DecompressionStream('deflate-raw');}
+      catch(_){throw new Error('這個瀏覽器無法解壓此 ZIP，請使用本 App 匯出的原始備份檔');}
+      const reader=raw.stream().pipeThrough(decoder).getReader(),parts=[];
+      let length=0;
+      try{
+        for(;;){
+          const chunk=await reader.read();
+          if(chunk.done)break;
+          length+=chunk.value.length;
+          if(length>e.usize)throw fail();
+          parts.push(chunk.value);
+        }
+      }catch(err){await reader.cancel().catch(()=>{});throw err;}
+      blob=new Blob(parts);
+    }
+    if(blob.size!==e.usize||crc32(new Uint8Array(await blob.arrayBuffer()))!==e.crc)throw fail();
+    return blob;
+  },async verify(name){try{return !!(await this.read(name));}catch(_){return false;}}};
+}
+function b64ToBlob(b64,mime){
+  const bin=atob(b64),parts=[];
+  for(let i=0;i<bin.length;i+=0x8000){const sl=bin.slice(i,i+0x8000),u=new Uint8Array(sl.length);for(let j=0;j<sl.length;j++)u[j]=sl.charCodeAt(j);parts.push(u);}
+  return new Blob(parts,{type:mime||'application/octet-stream'});
+}
+const blobToB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});
+
+/* ===================== 匯出 ===================== */
+async function buildData(kind,state){
+  const blobs=new Map(state.blobs.map(r=>[r.id,r]));
+  const media=state.media.map(({id,mime,name,w,h,size,createdAt})=>({id,mime,name,w,h,size,createdAt}));
+  if(kind==='zip')media.forEach(m=>{m.file='media/'+m.id+'.'+extOf(m.mime);});
+  if(kind==='json-b64')for(const m of media){
+    const rec=blobs.get(m.id);
+    if(rec)m.b64=await blobToB64(rec.blob);
+  }
+  const st=currentSettings(state);
+  return{app:APP_ID,schema:SCHEMA,appVersion:APP_VERSION,exportedAt:Date.now(),mediaIncluded:kind!=='json',
+    entries:state.entries,versions:state.versions,media,tombstones:[...tombstones(state).values()],
+    settings:{templates:st.templates,presets:st.presets,fontScale:st.fontScale,imgMode:st.imgMode,tlOrder:st.tlOrder}};
+}
+function readmeText(c){
+  return ['硯星・記憶中樞 — 完整備份','匯出時間：'+fmtDT(Date.now()),'內容：'+c.live+' 篇（回收桶 '+c.trash+' 篇）、'+c.media+' 張圖片、'+c.versions+' 筆歷史版本','',
+  '【這個壓縮檔裡有什麼】','data.json      全部資料（還原用，請勿手動改動）','media/         圖片原檔','readable/      每一篇的 Markdown 文字檔，不用 App 也能直接閱讀、貼到任何平台','app/index.html 匯出當下的網頁本體（若有）','manifest.json  清單與數量，用來檢查備份是否完整','',
+  '【如何還原】','1. 打開「記憶中樞」→ 記憶備援中心 →「備份與還原」→ 選這個 .zip（請勿解壓縮或重新壓縮）。','2. 預設為「合併」，保留較新的版本並套用永久刪除標記；「取代全部」會以備份內容替換資料。','',
+  '【如果網頁壞了或換設備】','把 app/index.html 與 sw.js、manifest.webmanifest 放到任何靜態網站空間（或直接用瀏覽器開啟 index.html），再照上面步驟還原即可。','即使完全沒有網頁，readable/ 裡的文字檔與 media/ 裡的圖片仍然可以直接使用。'].join('\n');
+}
+const APP_FILES=['index.html','sw.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const shellPath=file=>'app/'+file;
+const iconSizes={'icon-192.png':192,'icon-512.png':512,'apple-touch-icon.png':180};
+async function verifyShellResource(file,blob){
+  if(!blob?.size)throw new Error('缺檔或空檔');
+  if(blob.size>4*1024*1024)throw new Error('網站資源超過 4 MiB');
+  if(hasOwn(iconSizes,file)){
+    const bytes=new Uint8Array(await blob.arrayBuffer());
+    const view=new DataView(bytes.buffer),size=iconSizes[file];
+    const png=bytes.length>=45&&view.getUint32(0)===0x89504e47&&view.getUint32(4)===0x0d0a1a0a&&
+      view.getUint32(8)===13&&view.getUint32(12)===0x49484452&&view.getUint32(16)===size&&view.getUint32(20)===size;
+    if(!png)throw new Error('PNG 格式或尺寸不符');
+    let offset=8,ended=false;
+    while(offset+12<=bytes.length){
+      const length=view.getUint32(offset),crcOffset=offset+8+length;
+      if(crcOffset+4>bytes.length||crc32(bytes.subarray(offset+4,crcOffset))!==view.getUint32(crcOffset)){
+        throw new Error('PNG 區塊 CRC 不符');
+      }
+      const kind=view.getUint32(offset+4);
+      offset=crcOffset+4;
+      if(kind===0x49454e44){ended=length===0&&offset===bytes.length;break;}
+    }
+    if(!ended)throw new Error('PNG 缺少正常結尾');
+    const image=await loadBitmap(new Blob([blob],{type:'image/png'}));
+    if(image.close)image.close();
+    return;
+  }
+  const text=(await utf8Text(blob)).trim();
+  if(file==='index.html'){
+    if(!/^<!doctype html>/i.test(text)||!/<\/html>$/i.test(text)||!text.includes(APP_ID)||
+      !text.includes('yan-star-archive')||!/<script[\s>]/i.test(text))throw new Error('網站 HTML 格式不符');
+  }else if(file==='sw.js'){
+    const events=new Set(Array.from(text.matchAll(/self\.addEventListener\(\s*['"]([a-z]+)['"]/g),match=>match[1]));
+    if(text.startsWith('<')||!text.includes('yan-star-shell-')||
+      !['install','activate','fetch'].every(event=>events.has(event))||
+      !text.includes('caches.open(')||!text.endsWith('});'))throw new Error('Service Worker 格式不符');
+  }else{
+    const manifest=await readBackupJson(blob);
+    if(!string(manifest.name)||!manifest.name.trim()||manifest.start_url!=='./'||manifest.scope!=='./'||
+      manifest.display!=='standalone'||!Array.isArray(manifest.icons)||
+      ![192,512].every(size=>manifest.icons.some(icon=>icon?.src==='icon-'+size+'.png'&&icon.type==='image/png'&&icon.sizes===size+'x'+size))){
+      throw new Error('Web App Manifest 欄位或圖示不符');
+    }
+  }
+}
+async function checkZipShell(zip,manifest){
+  const issues=[];
+  for(const file of APP_FILES){
+    try{await verifyShellResource(file,await zip.read(shellPath(file)));}
+    catch(error){issues.push(file+'：'+error.message);}
+  }
+  if(manifest&&(!Array.isArray(manifest.appFiles)||new Set(manifest.appFiles).size!==manifest.appFiles.length||
+    manifest.appFiles.some(file=>!APP_FILES.includes(file)||!zip.entries.has(shellPath(file)))||
+    (manifest.complete===true&&manifest.appFiles.length!==APP_FILES.length)))issues.push('網站清單與封存內容不一致');
+  return issues;
+}
+async function buildZip(onProg=()=>{}){
+  const state=await DB.snapshot(),data=await buildData('zip',state),z=new ZipW();
+  const ents=data.entries,blobs=new Map(state.blobs.map(r=>[r.id,r])),media=new Map(data.media.map(m=>[m.id,m]));
+  const c={live:ents.filter(e=>!e.deleted).length,trash:ents.filter(e=>e.deleted).length,media:data.media.length,versions:data.versions.length};
+  const total=data.media.length+ents.length+APP_FILES.length+4;let i=0;const tick=()=>onProg(++i,total);
+  const problems=[];
+  await z.add('README.txt',readmeText(c));tick();
+  await z.add('data.json',JSON.stringify(data));tick();
+  const missingMedia=[];
+  for(const m of data.media){const rec=blobs.get(m.id);if(rec&&rec.blob&&rec.blob.size>0)await z.add(m.file,rec.blob);else missingMedia.push(m.id);tick();}
+  if(missingMedia.length)problems.push('有 '+missingMedia.length+' 張圖片的檔案在本機遺失，無法放進備份（'+missingMedia.slice(0,3).join('、')+(missingMedia.length>3?'…':'')+'）');
+  const refd=new Set();[...ents,...data.versions.map(v=>v.snap)].forEach(e=>mediaRefs(e).forEach(x=>refd.add(x)));
+  const dangling=[...refd].filter(id=>!media.has(id));
+  if(dangling.length)problems.push('有 '+dangling.length+' 處內容引用了不存在的圖片');
+  const seen=new Set();
+  for(const e of ents.sort(cmpOut)){
+    let nm='readable/'+MODULES[e.type].label+'/'+safeName(e.title)+'-'+e.id.slice(-5)+'.md';
+    while(seen.has(nm))nm=nm.replace(/\.md$/,'_.md');seen.add(nm);
+    await z.add(nm,entryFileMd(e,media));tick();
+  }
+  const base=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,'');
+  const appFiles=[],shellProblems=[];
+  for(const file of APP_FILES){
+    try{
+      const response=await fetch(base+file,{cache:'no-store',redirect:'error'});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const blob=await response.blob();
+      await verifyShellResource(file,blob);
+      await z.add(shellPath(file),blob);appFiles.push(file);
+    }catch(error){shellProblems.push(file+'：'+error.message);}
+    tick();
+  }
+  let dataComplete=false;
+  try{
+    const staged=await parseBackup(z.finish());
+    dataComplete=true;
+    if(!shellProblems.length)shellProblems.push(...verifiedBackups.get(staged).shellIssues);
+  }catch(error){problems.push('資料自我檢查失敗：'+error.message);}
+  const shellComplete=shellProblems.length===0;
+  if(!shellComplete)problems.push('網站本體不完整：'+shellProblems.join('；'));
+  const complete=dataComplete&&shellComplete;
+  await z.add('manifest.json',JSON.stringify({app:APP_ID,schema:SCHEMA,appVersion:APP_VERSION,exportedAt:Date.now(),
+    counts:c,appFiles,mediaMissingAtExport:missingMedia.length,dataComplete,shellComplete,complete},null,2));tick();
+  const blob=z.finish();
+  await (await readZip(blob)).read('manifest.json');
+  return{blob,name:'硯星記憶中樞-備份-'+stamp()+'.zip',counts:c,files:z.n,missing:missingMedia.length,
+    problems,ok:complete,full:complete,dataComplete,shellComplete};
+
+}
+async function buildJson(withImages){
+  const data=await buildData(withImages?'json-b64':'json',await DB.snapshot());
+  const full=withImages||!data.media.length;
+  if(full){
+    await validateBackup(data);
+    const mediaIds=new Set(data.media.map(m=>m.id));
+    for(const e of [...data.entries,...data.versions.map(v=>v.snap)]){
+      for(const id of mediaRefs(e))requireData(mediaIds.has(id),'缺少圖片 '+id);
+    }
+  }
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  if(blob.size>BACKUP_LIMIT)throw new Error('備份超過 256 MiB');
+  return{blob,full,name:'硯星記憶中樞-資料-'+stamp()+'.json',counts:{live:live().length,media:data.media.length}};
+}
+function buildTextExport(scope,fmt){
+  const list=live().filter(e=>scope==='all'||e.type===scope).sort(cmpOut);
+  const md=fmt==='md';let out=[];
+  if(md)out.push('# 硯星・記憶中樞 文字匯出\n匯出時間：'+fmtDT(Date.now())+'｜'+list.length+' 篇');
+  else out.push('硯星・記憶中樞 文字匯出\n匯出時間：'+fmtDT(Date.now())+'｜'+list.length+' 篇');
+  let cur='';
+  for(const e of list){
+    if(e.type!==cur){cur=e.type;out.push(md?'\n# 【'+MODULES[cur].label+'】':'\n==== '+MODULES[cur].label+' ====');}
+    out.push(md?blockMd(e,'##'):blockTxt(e));
+  }
+  const name='硯星記憶中樞-'+(scope==='all'?'全部':MODULES[scope].label)+'-'+stamp()+'.'+(md?'md':'txt');
+  return{blob:new Blob([out.join('\n\n')+'\n'],{type:md?'text/markdown':'text/plain'}),name,count:list.length};
+}
+
+/* ===================== 匯入 ===================== */
+const ENCRYPTED_MAGIC=new TextEncoder().encode('YANBK001');
+const KDF_ROUNDS=600000;
+const ENVELOPE_SIZE=40;
+function backupCrypto(){
+  if(!globalThis.crypto?.subtle)throw new Error('加密備份需要支援 Web Crypto 的安全環境（HTTPS 或 localhost）。');
+  return crypto;
+}
+async function backupKey(password,salt,usage){
+  if(typeof password!=='string'||!password.length||password.length>1024)throw new Error('請輸入有效的備份密碼。');
+  const subtle=backupCrypto().subtle;
+  const raw=await subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  return subtle.deriveKey({name:'PBKDF2',salt,iterations:KDF_ROUNDS,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,[usage]);
+}
+async function encryptBackup(blob,password){
+  if(blob.size>BACKUP_LIMIT)throw new Error('備份超過 256 MiB');
+  const api=backupCrypto(),header=new Uint8Array(ENVELOPE_SIZE);
+  header.set(ENCRYPTED_MAGIC);
+  new DataView(header.buffer).setUint32(8,KDF_ROUNDS);
+  const salt=api.getRandomValues(header.subarray(12,28)),iv=api.getRandomValues(header.subarray(28,40));
+  const key=await backupKey(password,salt,'encrypt');
+  const cipher=await api.subtle.encrypt({name:'AES-GCM',iv,additionalData:header,tagLength:128},key,await blob.arrayBuffer());
+  return new Blob([header,cipher],{type:'application/octet-stream'});
+}
+async function decryptBackup(file,password){
+  if(file.size<=ENVELOPE_SIZE+16||file.size>BACKUP_LIMIT+ENVELOPE_SIZE+16)throw new Error('加密備份大小不符。');
+  const header=new Uint8Array(await file.slice(0,ENVELOPE_SIZE).arrayBuffer());
+  if(!ENCRYPTED_MAGIC.every((byte,i)=>byte===header[i])||new DataView(header.buffer).getUint32(8)!==KDF_ROUNDS)throw new Error('不支援的加密備份版本或參數。');
+  const key=await backupKey(password,header.subarray(12,28),'decrypt');
+  const cipher=await file.slice(ENVELOPE_SIZE).arrayBuffer();
+  try{
+    const zip=await backupCrypto().subtle.decrypt({name:'AES-GCM',iv:header.subarray(28),additionalData:header,tagLength:128},key,cipher);
+    return new Blob([zip],{type:'application/zip'});
+  }catch(_){throw new Error('密碼錯誤或加密備份已損毀。');}
+}
+async function isEncrypted(file){
+  const head=new Uint8Array(await file.slice(0,ENCRYPTED_MAGIC.length).arrayBuffer());
+  return ENCRYPTED_MAGIC.every((byte,i)=>byte===head[i]);
+}
+async function parseBackup(file,password){
+  if(await isEncrypted(file))file=await decryptBackup(file,password);
+  else if(/\.yanbk$/i.test(file.name||''))throw new Error('加密備份的檔頭已損毀或格式不符。');
+  if(file.size>BACKUP_LIMIT)throw new Error('備份超過 256 MiB');
+  const head=new Uint8Array(await file.slice(0,4).arrayBuffer());
+  if(head[0]!==0x50||head[1]!==0x4b)return validateBackup(await readBackupJson(file));
+  const zip=await readZip(file),dataFile=await zip.read('data.json');
+  if(!dataFile)throw new Error('壓縮檔內找不到 data.json');
+  const data=await readBackupJson(dataFile);
+  const manifestFile=await zip.read('manifest.json');
+  const manifest=manifestFile?await readBackupJson(manifestFile):null;
+  return validateBackup(data,zip,manifest);
+}
+const hasOwn=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
+const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,200}$/.test(v);
+const validTime=v=>Number.isSafeInteger(v)&&v>=0&&v<=8640000000000000;
+const string=v=>typeof v==='string';
+const boolean=v=>typeof v==='boolean';
+const validIds=v=>Array.isArray(v)&&v.every(validId);
+function requireData(ok,label){if(!ok)throw new Error('備份資料驗證失敗：'+label);}
+function optionalFields(obj,rules,label){
+  for(const [key,check] of Object.entries(rules))requireData(!hasOwn(obj,key)||check(obj[key]),label+'.'+key);
+}
+function keyed(rows,key,label){
+  const result=new Map();
+  for(const row of rows){
+    requireData(record(row)&&validId(row[key])&&!result.has(row[key]),label+' 識別碼無效或重複');
+    result.set(row[key],row);
+  }
+  return result;
+}
+function validateEntry(e){
+  requireData(record(e)&&validId(e.id)&&MOD_ORDER.includes(e.type),'條目或歷史快照');
+  optionalFields(e,{
+    title:string,body:string,category:string,date:string,subject:string,version:string,source:string,kind:string,
+    parentId:v=>v===''||validId(v),cover:v=>v===''||validId(v),mediaId:v=>v===''||validId(v),
+    tags:v=>Array.isArray(v)&&v.every(string),pinned:boolean,yearly:boolean,deleted:boolean,
+    createdAt:validTime,updatedAt:validTime,deletedAt:validTime
+  },'條目');
+}
+function backupSettings(settings){
+  requireData(record(settings),'設定');
+  optionalFields(settings,{
+    fontScale:v=>typeof v==='number'&&v>=0.9&&v<=1.5,
+    imgMode:v=>['small','balanced','original'].includes(v),
+    tlOrder:v=>['asc','desc'].includes(v),
+    templates:record,presets:Array.isArray
+  },'設定');
+  const result={};
+  for(const key of ['fontScale','imgMode','tlOrder'])if(hasOwn(settings,key))result[key]=settings[key];
+  if(settings.templates){
+    result.templates={};
+    for(const key of Object.keys(DEFAULT_TEMPLATES)){
+      if(!hasOwn(settings.templates,key))continue;
+      const template=settings.templates[key];
+      requireData(record(template),'模板');
+      optionalFields(template,{head:string,foot:string},'模板');
+      result.templates[key]={};
+      for(const part of ['head','foot'])if(hasOwn(template,part))result.templates[key][part]=template[part];
+    }
+  }
+  if(settings.presets){
+    keyed(settings.presets,'id','組合');
+    result.presets=settings.presets.map(p=>{
+      requireData(string(p.name)&&validIds(p.ids),'組合');
+      return{id:p.id,name:p.name,ids:p.ids};
+    });
+  }
+  return result;
+}
+async function readBackupJson(file){
+  let data;
+  try{data=JSON.parse(await utf8Text(file));}
+  catch(_){throw new Error('檔案不是有效的 UTF-8 JSON');}
+  requireData(record(data),'JSON 根物件');
+  return data;
+}
+async function checkImage(blob,m){
+  requireData(blob.size>0&&(m.size===undefined||m.size===blob.size),'圖片大小 '+m.id);
+  const mime=m.mime.toLowerCase();
+  // HEIC/HEIF may be readable only on the originating platform.
+  if(/^image\/(heic|heif)(-sequence)?$/.test(mime)){
+    const header=new Uint8Array(await blob.slice(0,12).arrayBuffer());
+    requireData(header.length===12&&String.fromCharCode(...header.subarray(4,8))==='ftyp','圖片格式 '+m.id);
+    return null;
+  }
+  try{return await makeThumb(blob);}
+  catch(_){throw new Error('無法解碼備份圖片：'+m.id);}
+}
+const verifiedBackups=new WeakMap();
+async function validateBackup(data,zip=null,manifest=null){
+  requireData(record(data)&&Array.isArray(data.entries),'缺少 entries');
+  optionalFields(data,{
+    app:v=>v===APP_ID,schema:v=>v===SCHEMA,appVersion:string,exportedAt:validTime,
+    mediaIncluded:boolean,versions:Array.isArray,media:Array.isArray,tombstones:Array.isArray,settings:record
+  },'備份');
+  const entries=keyed(data.entries,'id','條目');
+  const versions=keyed(data.versions??[],'vid','歷史版本');
+  const media=keyed(data.media??[],'id','圖片');
+  const markers=keyed(data.tombstones??[],'id','刪除標記');
+  const settings=backupSettings(data.settings??{});
+  for(const marker of markers.values()){
+    requireData(validTime(marker.deletedAt)&&marker.deletedAt>0&&!entries.has(marker.id),'刪除標記時間或條目衝突');
+  }
+  for(const e of entries.values())validateEntry(e);
+  for(const v of versions.values()){
+    requireData(validId(v.entryId)&&!markers.has(v.entryId),'歷史版本歸屬');
+    optionalFields(v,{ts:validTime,savedAt:validTime},'歷史版本');
+    validateEntry(v.snap);
+    requireData(v.snap.id===v.entryId,'歷史快照識別碼');
+  }
+  if(manifest){
+    const counts=manifest.counts;
+    const trash=data.entries.filter(e=>e.deleted).length;
+    requireData(manifest.app===APP_ID&&manifest.schema===SCHEMA&&record(counts)&&
+      counts.live===entries.size-trash&&counts.trash===trash&&counts.media===media.size&&counts.versions===versions.size,'ZIP 清單筆數');
+    if(manifest.complete===true)requireData(manifest.mediaMissingAtExport===0,'ZIP 資料備份清單');
+  }
+  const files=new Set(['data.json','manifest.json']),images=new Map();
+  for(const m of media.values()){
+    requireData(string(m.mime)&&/^image\/[a-z0-9.+-]+$/i.test(m.mime)&&m.mime.toLowerCase()!=='image/svg+xml','圖片 MIME');
+    optionalFields(m,{name:string,w:validTime,h:validTime,size:validTime,createdAt:validTime,file:string,b64:string},'圖片');
+    let blob;
+    if(zip){
+      requireData(data.mediaIncluded!==false&&m.file==='media/'+m.id+'.'+extOf(m.mime)&&zip.entries.has(m.file),'ZIP 圖片檔案 '+m.id);
+      files.add(m.file);
+      blob=new Blob([await zip.read(m.file)],{type:m.mime});
+    }else if(hasOwn(m,'b64')){
+      requireData(data.mediaIncluded!==false&&m.b64.length%4===0&&/^[A-Za-z0-9+/]+={0,2}$/.test(m.b64),'Base64 圖片 '+m.id);
+      blob=b64ToBlob(m.b64,m.mime);
+    }else requireData(data.mediaIncluded===false,'缺少圖片 '+m.id);
+    if(blob)images.set(m.id,{id:m.id,blob,thumb:await checkImage(blob,m)});
+  }
+  const detachedParents=[];
+  if(data.app===APP_ID&&data.schema===SCHEMA&&data.appVersion==='0.1.1'){
+    for(const [id,v] of versions){
+      const parentId=v.snap.parentId;
+      if(!parentId||entries.has(parentId)||markers.has(parentId))continue;
+      detachedParents.push({vid:id,entryId:v.entryId,title:v.snap.title,parentId});
+      versions.set(id,{...v,snap:{...v.snap,parentId:''}});
+    }
+  }
+  if(zip||data.mediaIncluded===true){
+    for(const v of versions.values())requireData(entries.has(v.entryId),'歷史版本缺少條目 '+v.entryId);
+    for(const e of [...entries.values(),...Array.from(versions.values(),v=>v.snap)]){
+      if(e.parentId)requireData(entries.has(e.parentId)||markers.has(e.parentId),'備份缺少上層條目 '+e.parentId);
+      for(const id of mediaRefs(e))requireData(images.has(id),'備份缺少引用圖片 '+id);
+    }
+  }
+  const shellIssues=zip?await checkZipShell(zip,manifest):[];
+  if(zip)for(const name of zip.entries.keys()){
+    if(!files.has(name)&&!APP_FILES.some(file=>shellPath(file)===name))await zip.read(name);
+  }
+  const checked={...data,entries:[...entries.values()],versions:[...versions.values()],media:[...media.values()],settings};
+  verifiedBackups.set(checked,{entries,versions,media,markers,images,detachedParents,shellIssues});
+  return checked;
+}
+async function blobsEqual(a,b){
+  if(a.size!==b.size)return false;
+  for(let off=0;off<a.size;off+=1024*1024){
+    const end=off+1024*1024;
+    const [left,right]=await Promise.all([a.slice(off,end).arrayBuffer(),b.slice(off,end).arrayBuffer()]);
+    const bytes=new Uint8Array(right);
+    if(!new Uint8Array(left).every((byte,i)=>byte===bytes[i]))return false;
+  }
+  return true;
+}
+const SNAPSHOT_KEY='restore:snapshot';
+const DATA_STORES=['entries','versions','media','blobs'];
+const rowsById=(rows,key='id')=>new Map(rows.map(row=>[row[key],row]));
+function mergeTombstones(markers,incoming){
+  for(const marker of incoming.values()){
+    if(marker.deletedAt>(markers.get(marker.id)?.deletedAt??0))markers.set(marker.id,marker);
+  }
+  return markers;
+}
+const markerRows=markers=>Array.from(markers.values(),val=>({key:'tomb:'+val.id,val}));
+function applyTombstones(entries,versions,markers){
+  for(const [id,e] of entries){
+    if(markers.has(id))entries.delete(id);
+    else if(markers.has(e.parentId))entries.set(id,{...e,parentId:''});
+  }
+  for(const [id,v] of versions){
+    if(markers.has(v.entryId))versions.delete(id);
+    else if(markers.has(v.snap.parentId))versions.set(id,{...v,snap:{...v.snap,parentId:''}});
+  }
+}
+function exclusivelyDeletedMedia(entries,versions,markers,survivors,survivingVersions){
+  const ids=new Set();
+  for(const e of entries)if(markers.has(e.id))mediaRefs(e).forEach(id=>ids.add(id));
+  for(const v of versions)if(markers.has(v.entryId))mediaRefs(v.snap).forEach(id=>ids.add(id));
+  if(ids.size){
+    for(const e of survivors)mediaRefs(e).forEach(id=>ids.delete(id));
+    for(const v of survivingVersions)mediaRefs(v.snap).forEach(id=>ids.delete(id));
+  }
+  return ids;
+}
+function withoutDeletedEntries(state,markers){
+  const entries=rowsById(state.entries),versions=rowsById(state.versions,'vid');
+  applyTombstones(entries,versions,markers);
+  const meta=state.meta.filter(row=>!row.key.startsWith('tomb:')&&
+    !(row.key.startsWith('draft:')&&markers.has(row.key.slice(6))));
+  const removedMedia=exclusivelyDeletedMedia(state.entries,state.versions,markers,entries.values(),versions.values());
+  return{...state,entries:[...entries.values()],versions:[...versions.values()],
+    media:state.media.filter(row=>!removedMedia.has(row.id)),blobs:state.blobs.filter(row=>!removedMedia.has(row.id)),
+    meta:meta.concat(markerRows(markers))};
+}
+function snapshotRecord(state){
+  return{key:SNAPSHOT_KEY,val:{...state,at:Date.now(),meta:state.meta.filter(row=>row.key!==SNAPSHOT_KEY&&row.key!=='revision')}};
+}
+let restoreBusy=false;
+function stalePreview(){
+  const error=new Error('預檢後本機資料已變更。請重新預檢並確認。');
+  error.name='StalePreviewError';return error;
+}
+async function importBackup(input,{mode='merge',dry=false,onProg=()=>{},confirmedRevision}={}){
+  if(restoreBusy)throw new Error('正在執行還原。');
+  if(!dry)restoreBusy=true;
+  try{
+    await settingsQueue.catch(()=>{});
+    return await planImport(input,mode,dry,onProg,confirmedRevision);
+  }finally{if(!dry)restoreBusy=false;}
+}
+async function planImport(input,mode,dry,onProg,confirmedRevision){
+  requireData(mode==='merge'||mode==='replace','還原模式');
+  const data=verifiedBackups.has(input)?input:await validateBackup(input);
+  const incoming=verifiedBackups.get(data),state=await DB.snapshot();
+  const checkedRevision=revision(state);
+  if(confirmedRevision!==undefined&&checkedRevision!==confirmedRevision)throw stalePreview();
+  const replace=mode==='replace';
+  const rep={entries:{add:0,upd:0,skip:0,bad:0,removed:0},versions:{add:0},media:{add:0,have:0,missing:0},detachedParents:incoming.detachedParents,revision:checkedRevision,localCount:state.entries.length};
+  const entries=rowsById(replace?[]:state.entries);
+  const versions=rowsById(replace?[]:state.versions,'vid');
+  const media=rowsById(replace?[]:state.media),blobs=rowsById(replace?[]:state.blobs);
+  const markers=mergeTombstones(tombstones(state),incoming.markers);
+  for(const e of incoming.entries.values()){
+    if(markers.has(e.id)){rep.entries.skip++;continue;}
+    const next=normEntry(e),current=entries.get(e.id);
+    if(current&&(next.updatedAt<current.updatedAt||(next.updatedAt===current.updatedAt&&(!next.deleted||current.deleted)))){
+      rep.entries.skip++;continue;
+    }
+    if(current){
+      rep.entries.upd++;
+      if(sigOf(current)!==sigOf(next)){
+        const v=versionOf(current);
+        versions.set(v.vid,v);
+      }
+    }else rep.entries.add++;
+    entries.set(next.id,next);
+  }
+  for(const id of markers.keys())if(entries.delete(id))rep.entries.removed++;
+  const detachedByVersion=new Map(incoming.detachedParents.map(row=>[row.vid,row.parentId]));
+  for(const v of incoming.versions.values()){
+    if(markers.has(v.entryId))continue;
+    requireData(entries.has(v.entryId),'歷史版本缺少條目 '+v.entryId);
+    if(versions.has(v.vid)){
+      const current=versions.get(v.vid);
+      const detached=current.snap.parentId&&current.snap.parentId===detachedByVersion.get(v.vid);
+      requireData(current.entryId===v.entryId&&current.ts===(v.ts??0)&&current.savedAt===(v.savedAt??0)&&
+        sigOf({...current.snap,parentId:detached||markers.has(current.snap.parentId)?'':current.snap.parentId})===
+        sigOf({...normEntry(v.snap),parentId:markers.has(v.snap.parentId)?'':v.snap.parentId}),'歷史版本識別碼衝突 '+v.vid);
+      if(detached)versions.set(v.vid,{...current,snap:{...current.snap,parentId:''}});
+      continue;
+    }
+    versions.set(v.vid,{vid:v.vid,entryId:v.entryId,ts:v.ts??0,savedAt:v.savedAt??0,snap:normEntry(v.snap)});
+    rep.versions.add++;
+  }
+  applyTombstones(entries,versions,markers);
+  const deletedMedia=exclusivelyDeletedMedia([...state.entries,...incoming.entries.values()],
+    [...state.versions,...incoming.versions.values()],markers,entries.values(),versions.values());
+  for(const id of deletedMedia){media.delete(id);blobs.delete(id);}
+  for(const m of incoming.media.values()){
+    if(deletedMedia.has(m.id))continue;
+    const image=incoming.images.get(m.id),current=blobs.get(m.id);
+    if(current&&media.has(m.id)){
+      if(image)requireData(media.get(m.id).mime===m.mime&&await blobsEqual(current.blob,image.blob),'圖片識別碼衝突 '+m.id);
+      rep.media.have++;
+    }else if(image){
+      rep.media.add++;
+      media.set(m.id,{id:m.id,mime:m.mime,name:m.name??'',w:m.w??0,h:m.h??0,size:image.blob.size,createdAt:m.createdAt??Date.now()});
+      blobs.set(m.id,image);
+    }
+  }
+  const missing=new Set([...incoming.media.keys()].filter(id=>!deletedMedia.has(id)&&(!media.has(id)||!blobs.has(id))));
+  const referenced=[...entries.values(),...[...versions.values()].map(v=>v.snap)];
+  const visited=new Set();
+  for(const entry of entries.values()){
+    const path=new Set();
+    let node=entry;
+    while(node&&!visited.has(node.id)){
+      requireData(!path.has(node.id),'上層條目形成循環');
+      path.add(node.id);
+      node=entries.get(node.parentId);
+    }
+    path.forEach(id=>visited.add(id));
+  }
+  for(const e of referenced){
+    if(e.parentId)requireData(e.parentId!==e.id&&entries.has(e.parentId),'缺少有效的上層條目 '+e.parentId);
+    for(const id of mediaRefs(e))if(!media.has(id)||!blobs.get(id)?.blob?.size)missing.add(id);
+  }
+  requireData(!missing.size||(!replace&&data.mediaIncluded===false),'缺少 '+missing.size+' 張圖片，無法完整還原');
+  rep.media.missing=missing.size;
+  if(dry)return rep;
+  const localSettings=currentSettings(state);
+  const localMeta=state.meta.filter(r=>r.key!=='settings').concat({key:'settings',val:localSettings});
+  const settings=replace?
+    mergeSettings({...data.settings,lastBackupAt:localSettings.lastBackupAt,persistAsked:localSettings.persistAsked,persisted:localSettings.persisted}):
+    {...localSettings,presets:localSettings.presets.concat((data.settings.presets??[]).filter(p=>!localSettings.presets.some(row=>row.id===p.id)))};
+  settings.changes=(replace?0:localSettings.changes||0)+rep.entries.add+rep.entries.upd;
+  onProg(1,2);
+  try{await DB.atomic(DATA_STORES,{
+    entries:[...entries.values()],versions:[...versions.values()],media:[...media.values()],blobs:[...blobs.values()],
+    meta:[{key:'settings',val:clone(settings)},...markerRows(markers),snapshotRecord(withoutDeletedEntries({...state,meta:localMeta},markers))]
+  },{meta:Array.from(markers.keys(),id=>'draft:'+id)},confirmedRevision===undefined?checkedRevision:confirmedRevision);
+  }catch(error){
+    if(confirmedRevision!==undefined&&error.name==='RevisionConflictError')throw stalePreview();
+    throw error;
+  }
+  applyArchive(entries,media,settings);
+  settingsBase=settingsSignature(settings);
+  onProg(2,2);
+  return rep;
+}
+function applyArchive(entries,media,settings){
+  S.byId=entries;S.media=media;S.settings=settings;revokeUrls();
+}
+async function recoverSnapshot(){
+  if(restoreBusy)throw new Error('正在執行還原。');
+  restoreBusy=true;
+  try{
+    await settingsQueue.catch(()=>{});
+    const state=await DB.snapshot();
+    const snapshot=state.meta.find(row=>row.key===SNAPSHOT_KEY)?.val;
+    if(!snapshot)throw new Error('沒有可用的安全快照。');
+    const markers=mergeTombstones(tombstones(state),tombstones(snapshot));
+    const restored=withoutDeletedEntries(snapshot,markers);
+    await DB.atomic([...DATA_STORES,'meta'],{
+      ...Object.fromEntries(DATA_STORES.map(key=>[key,restored[key]])),
+      meta:[...restored.meta,snapshotRecord(withoutDeletedEntries(state,markers))]
+    },{},revision(state));
+    const settings=storedSettings(restored);
+    applyArchive(rowsById(restored.entries),rowsById(restored.media),mergeSettings(settings));
+    settingsBase=settingsSignature(settings);
+  }finally{restoreBusy=false;}
+}
+
+/* ---- js3-views.js ---- */
+/* ===================== 路由與外殼 ===================== */
+const ACT={};
+const go=h=>{if(location.hash===h)route();else location.hash=h;};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const fn=ACT[el.dataset.act];if(!fn)return;
+  if(!storageReady&&el.dataset.act!=='retryStorage'){e.preventDefault();return;}
+  const r=fn(el,e);if(r!==true)e.preventDefault();
+});
+ACT.back=()=>{const to=$('#back').dataset.to;if(to)go(to);else history.back();};
+ACT.closeModal=()=>{closeModals();return true;};
+function buildNav(){
+  const items=[['home','#/','檔案室',ICON.home],['search','#/search','搜尋',ICON.search],['plus','','新增',ICON.plus],['recall','#/recall','備援',ICON.vault],['settings','#/settings','設定',ICON.gear]];
+  $('#tabbar').innerHTML=items.map(([k,h,l,ic])=>k==='plus'?'<button class="plus" data-act="newMenu" aria-label="新增"><span class="pl">'+ic+'</span></button>':'<a href="'+h+'" data-nav="'+k+'">'+ic+'<span>'+l+'</span></a>').join('');
+  $('#side').innerHTML='<div class="sb">硯星・記憶中樞</div><div class="sbs">YAN × STAR</div><button class="btn primary" data-act="newMenu">＋ 新增</button><a href="#/" data-nav="home">檔案室</a>'
+    +MOD_ORDER.map(t=>'<a href="#/m/'+t+'" data-nav="m:'+t+'">'+MODULES[t].label+'<b id="sc-'+t+'"></b></a>').join('')
+    +'<div class="gap"></div><a href="#/search" data-nav="search">搜尋</a><a href="#/recall" data-nav="recall">記憶備援中心</a><a href="#/settings" data-nav="settings">設定</a>';
+}
+function updateNav(key){
+  $$('[data-nav]').forEach(el=>{
+    const k=el.dataset.nav,inTab=!!el.closest('#tabbar');
+    const on=k===key||(inTab&&k==='home'&&key.startsWith('m:'))||(k==='recall'&&key==='backup');
+    el.classList.toggle('on',on);
+  });
+  MOD_ORDER.forEach(t=>{const b=$('#sc-'+t);if(b)b.textContent=ofType(t).length||'';});
+}
+function renderWarn(){
+  $('#warn').innerHTML=S.mem?'<div class="banner"><span>目前的瀏覽環境無法保存資料（瀏覽器未提供 IndexedDB），關掉頁面後內容會消失。請隨時到「備份」匯出。</span><a class="btn sm" href="#/backup">去備份</a></div>':'';
+}
+function show(v){
+  $('#ttl').innerHTML=(v.eyebrow?'<small>'+esc(v.eyebrow)+'</small>':'')+esc(v.title||'');
+  const b=$('#back');if(v.back){b.classList.add('show');b.dataset.to=v.back;}else{b.classList.remove('show');b.dataset.to='';}
+  $('#topact').innerHTML=v.actions||'';
+  const view=$('#view');view.innerHTML=v.html||'';view.style.animation='none';void view.offsetWidth;view.style.animation='';
+  window.scrollTo(0,0);hydrateMedia(view);updateNav(v.nav||'');renderWarn();
+  document.title=(v.title?v.title+'・':'')+'硯星・記憶中樞';
+  if(v.after)v.after();
+}
+function route(){
+  revokeUrls();closeModals();$$('.lb').forEach(x=>x.remove());
+  if(!storageReady){
+    $('#side').replaceChildren();$('#tabbar').replaceChildren();
+    show({title:storageError?'本機資料無法確認':'正在讀取本機資料',html:storageError?
+      '<section class="card" role="alert"><p>'+esc(storageError)+'</p><p>寫入、匯入及清除已暫停。請關閉同站其他分頁和主畫面 App、確認瀏覽器允許此網站使用儲存空間，再重試。請保留既有網站資料。</p><button type="button" class="btn primary" data-act="retryStorage">重試</button></section>':
+      '<p class="muted" role="status">請稍候…</p>'});
+    return;
+  }
+  const h=location.hash.replace(/^#/,'')||'/';const[path,qs]=h.split('?');const q=new URLSearchParams(qs||'');
+  const seg=path.split('/').filter(Boolean);let v;
+  try{
+    const k=seg[0];
+    if(!k||k==='home')v=viewHome();
+    else if(k==='m')v=viewModule(seg[1],q);
+    else if(k==='e')v=viewEntry(seg[1]);
+    else if(k==='edit')v=viewEditor({id:seg[1]});
+    else if(k==='new')v=viewEditor({type:seg[1],q});
+    else if(k==='v')v=viewVersions(seg[1]);
+    else if(k==='search')v=viewSearch(q);
+    else if(k==='recall')v=viewRecall();
+    else if(k==='backup')v=viewBackup();
+    else if(k==='settings')v=viewSettings();
+    else if(k==='trash')v=viewTrash();
+    else v=viewNotFound();
+  }catch(err){
+    console.error(err);
+    v={title:'發生錯誤',back:'#/',html:'<div class="card"><p>畫面載入失敗：'+esc(err.message)+'</p><a class="btn" href="#/">回檔案室</a></div>'};
+  }
+  show(v);
+}
+function viewNotFound(){return{title:'找不到內容',back:'#/',nav:'',html:'<div class="empty"><b>找不到這一頁</b>它可能已被刪除，或網址不正確。<div style="margin-top:16px"><a class="btn" href="#/">回檔案室</a></div></div>'};}
+ACT.newMenu=()=>{
+  const m=/^#\/m\/(\w+)/.exec(location.hash);
+  if(m&&MODULES[m[1]]){go('#/new/'+m[1]);return;}
+  modal({title:'新增什麼？',html:'<div class="menu">'+MOD_ORDER.map(t=>'<a class="btn" href="#/new/'+t+'" data-act="closeModal">'+MODULES[t].label+'</a>').join('')+'</div>'});
+};
+
+/* ===================== 首頁 ===================== */
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+function backupBanner(){
+  if(!live().length&&!S.media.size)return '';
+  const s=S.settings,days=s.lastBackupAt?Math.floor((Date.now()-s.lastBackupAt)/864e5):null,ch=s.changes||0;let msg='';
+  if(!s.lastBackupAt)msg='還沒有備份過。資料目前只存在這台裝置的瀏覽器裡，建議現在先匯出一份。';
+  else if(ch>0&&(days>=7||ch>=30))msg='距離上次備份 '+days+' 天，期間更新了 '+ch+' 筆。';
+  else return '';
+  return '<div class="banner" style="border-radius:12px;margin-bottom:14px"><span>'+msg+'</span><a class="btn sm primary" href="#/backup">去備份</a></div>';
+}
+function upcoming(){
+  let best=null;
+  for(const e of ofType('timeline')){
+    if(!e.date)continue;let days,years=0;
+    if(e.yearly){const o=nextOcc(e.date);if(!o)continue;days=o.days;years=o.years;}
+    else{days=daysBetween(ymd(),e.date);if(days===null||days<0)continue;}
+    if(!best||days<best.days)best={e,days,years};
+  }
+  return best&&best.days<=45?best:null;
+}
+function cardMini(e){
+  const M=MODULES[e.type];
+  return '<a class="it" href="#/e/'+e.id+'"><div class="t">'+esc(e.title||'未命名')+'</div><div class="m"><span>'+M.short+(e.category?'・'+esc(e.category):'')+'</span><span>'+fmtDT(e.updatedAt)+'</span></div></a>';
+}
+function viewHome(){
+  const n=live().length;
+  let h='<div class="brand"><div class="eyebrow">YAN × STAR · MEMORY ARCHIVE</div><h1>硯星・記憶中樞</h1><p>私人檔案室。資料只存在這個裝置，由你自己備份。</p></div>';
+  h+=backupBanner();
+  if(!n){
+    h+='<section class="card"><div class="eyebrow">開始之前</div><h2>檔案室還是空的</h2><p class="muted" style="margin:6px 0 14px">可以直接新增第一筆，也可以把備份或起始資料匯入進來。</p><div class="row-b"><a class="btn primary" href="#/backup">匯入備份／起始資料</a><button class="btn" data-act="newMenu">新增第一筆</button></div>'
+      +(isIOS()&&!isStandalone()?'<p class="small muted" style="margin:14px 0 0">建議先用 Safari 的「分享 → 加入主畫面」再開始使用：iOS 對已加入主畫面的網頁，比較不容易自動清掉本機資料。</p>':'')+'</section>';
+  }
+  h+='<div class="shelf">'+MOD_ORDER.map((t,i)=>'<a class="shelf-i" href="#/m/'+t+'"><span class="no">'+pad(i+1)+'</span><span class="ct">'+ofType(t).length+'</span><span class="nm">'+MODULES[t].label+'</span><span class="ds">'+MODULES[t].desc+'</span></a>').join('')
+    +'<a class="shelf-i" href="#/recall"><span class="no">07</span><span class="ct">備份</span><span class="nm">記憶備援中心</span><span class="ds">搜尋、勾選、一鍵複製、新窗召回與完整備份</span></a></div>';
+  const up=upcoming();
+  if(up)h+='<a class="note" style="text-decoration:none" href="#/e/'+up.e.id+'"><span class="badge w">'+(up.days===0?'就是今天':up.days+' 天後')+'</span><span>'+esc(up.e.title)+(up.e.yearly&&up.years>0?'（第 '+up.years+' 年）':'')+'</span></a>';
+  const rec=live().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,6);
+  if(rec.length)h+='<div class="h-sec"><h2>最近更新</h2><span class="sp"></span></div><div class="list">'+rec.map(cardMini).join('')+'</div>';
+  return{title:'檔案室',eyebrow:'YAN × STAR',nav:'home',html:h};
+}
+
+/* ===================== 模組清單 ===================== */
+function itemHtml(e,type){
+  const M=MODULES[type],tags=(e.tags||[]).length?'<div class="tg">'+e.tags.slice(0,6).map(t=>'<span class="chip t">#'+esc(t)+'</span>').join('')+'</div>':'';
+  const ex=e.body?'<div class="x">'+esc(excerpt(e.body,90))+'</div>':'';
+  if(type==='lit'){
+    const par=e.parentId&&S.byId.get(e.parentId);
+    return '<a class="it lit" href="#/e/'+e.id+'"><div class="cv">'+(e.cover?'<img data-thumb="'+e.cover+'" alt="">':'')+'</div><div class="bd"><div class="t">'+esc(e.title||'未命名')+'</div><div class="m">'
+      +(e.kind?'<span class="badge'+(e.kind!=='正文'?' w':'')+'">'+esc(e.kind)+'</span>':'')+(e.category?'<span>'+esc(e.category)+'</span>':'')+(e.date?'<span>'+esc(e.date)+'</span>':'')+'</div>'
+      +(par?'<div class="m">↳ '+esc(par.title)+'</div>':'')+ex+tags+'</div></a>';
+  }
+  if(type==='diary'){
+    const d=parseYmd(e.date);
+    return '<a class="it dia" href="#/e/'+e.id+'"><div class="dd"><b>'+(d?d.getDate():'—')+'</b><span>'+(d?'週'+WEEK[d.getDay()]:'')+'</span></div><div class="bd"><div class="t">'+esc(e.title||'未命名')+'</div>'+(e.category?'<div class="m"><span>'+esc(e.category)+'</span></div>':'')+ex+tags+'</div></a>';
+  }
+  if(type==='memory'){
+    return '<a class="it'+(e.pinned?' pin':'')+'" href="#/e/'+e.id+'"><div class="t">'+(e.pinned?'<span class="badge w">核心</span>':'')+esc(e.title||'未命名')+'</div><div class="m">'+(e.category?'<span>'+esc(e.category)+'</span>':'')+(e.date?'<span>'+esc(e.date)+'</span>':'')+(e.source?'<span>來源：'+esc(e.source)+'</span>':'')+'</div>'+ex+tags+'</a>';
+  }
+  if(type==='persona'){
+    return '<a class="it" href="#/e/'+e.id+'"><div class="t">'+esc(e.title||'未命名')+(e.version?' <span class="badge">'+esc(e.version)+'</span>':'')+'</div><div class="m">'+(e.category?'<span>'+esc(e.category)+'</span>':'')+'<span>更新 '+fmtDT(e.updatedAt)+'</span></div>'+ex+tags+'</a>';
+  }
+  return '<a class="it" href="#/e/'+e.id+'"><div class="t">'+esc(e.title||'未命名')+'</div><div class="m"><span>'+M.short+'</span></div>'+ex+tags+'</a>';
+}
+function renderList(type,items){
+  if(!items.length)return '<div class="empty"><b>這裡還沒有內容</b>點右上角「＋ 新增」開始。</div>';
+  if(type==='image'){
+    items.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.createdAt-a.createdAt);
+    return '<div class="gal">'+items.map(e=>'<a href="#/e/'+e.id+'"><img data-thumb="'+e.mediaId+'" alt="'+esc(e.title)+'"><i>'+esc(e.title||'')+'</i></a>').join('')+'</div>';
+  }
+  if(type==='persona'){
+    items.sort(cmpOut);const g=new Map();
+    items.forEach(e=>{const k=e.subject||'未指定人物';if(!g.has(k))g.set(k,[]);g.get(k).push(e);});
+    return [...g].map(([k,arr])=>{const ver=[...arr].sort((a,b)=>b.updatedAt-a.updatedAt).find(x=>x.version);
+      return '<div class="grp">'+esc(k)+(ver?' <span class="badge">'+esc(ver.version)+'</span>':'')+'</div><div class="list">'+arr.map(e=>itemHtml(e,type)).join('')+'</div>';}).join('');
+  }
+  if(type==='memory'){
+    items.sort((a,b)=>(a.pinned!==b.pinned?(a.pinned?-1:1):0)||b.updatedAt-a.updatedAt);
+    return '<div class="list">'+items.map(e=>itemHtml(e,type)).join('')+'</div>';
+  }
+  if(type==='diary'||type==='lit'){
+    items.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.createdAt-a.createdAt);
+    if(type==='lit')return '<div class="list">'+items.map(e=>itemHtml(e,type)).join('')+'</div>';
+    let cur='',out='';
+    items.forEach(e=>{const k=e.date?e.date.slice(0,4)+' 年 '+(+e.date.slice(5,7))+' 月':'未標日期';if(k!==cur){if(cur)out+='</div>';cur=k;out+='<div class="grp">'+k+'</div><div class="list">';}out+=itemHtml(e,type);});
+    return out+(cur?'</div>':'');
+  }
+  if(type==='timeline'){
+    const desc=S.settings.tlOrder!=='asc';
+    items.sort((a,b)=>(desc?-1:1)*((a.date||'').localeCompare(b.date||'')||a.createdAt-b.createdAt));
+    let cur='',out='';
+    items.forEach(e=>{
+      const yr=e.date?e.date.slice(0,4):'未標日期';
+      if(yr!==cur){if(cur)out+='</div>';cur=yr;out+='<div class="grp">'+yr+'</div><div class="tl">';}
+      let rel='';if(e.yearly){const o=nextOcc(e.date);if(o)rel='　每年・下一次 '+(o.days===0?'就是今天':o.days+' 天後')+(o.years>0?'（第 '+o.years+' 年）':'');}else rel=e.date?'　'+relDay(e.date):'';
+      out+='<div class="tl-i'+(e.yearly?' yr':'')+'"><div class="tl-d">'+esc(e.date||'')+esc(rel)+'</div><a class="it" href="#/e/'+e.id+'"><div class="t">'+esc(e.title||'未命名')+'</div>'+(e.category?'<div class="m"><span>'+esc(e.category)+'</span></div>':'')+(e.body?'<div class="x">'+esc(excerpt(e.body,70))+'</div>':'')+'</a></div>';
+    });
+    return out+(cur?'</div>':'');
+  }
+  return '<div class="list">'+items.map(e=>itemHtml(e,type)).join('')+'</div>';
+}
+function viewModule(type,q){
+  const M=MODULES[type];if(!M)return viewNotFound();
+  const cat=q.get('cat')||'',list=ofType(type);
+  const used=[...new Set(list.map(e=>e.category).filter(Boolean))];
+  const cats=[...new Set([...M.cats,...used])].filter(c=>list.some(e=>e.category===c));
+  let h='<p class="muted small" style="margin:0 0 12px">'+M.desc+'</p>';
+  h+='<input class="inp" id="mf" type="search" placeholder="在「'+M.label+'」中搜尋" autocomplete="off" style="margin-bottom:12px">';
+  if(cats.length>1)h+='<div class="chips scroll"><a class="chip'+(!cat?' on':'')+'" href="#/m/'+type+'">全部 '+list.length+'</a>'+cats.map(c=>'<a class="chip'+(cat===c?' on':'')+'" href="#/m/'+type+'?cat='+encodeURIComponent(c)+'">'+esc(c)+' '+list.filter(e=>e.category===c).length+'</a>').join('')+'</div>';
+  if(type==='timeline')h+='<div style="margin-bottom:10px"><button class="chip" data-act="tlOrder">'+(S.settings.tlOrder==='asc'?'由舊到新 ↑':'由新到舊 ↓')+'（點此切換）</button></div>';
+  h+='<div id="mlist"></div>';
+  return{title:M.label,eyebrow:'ARCHIVE '+pad(MOD_ORDER.indexOf(type)+1),back:'#/',nav:'m:'+type,
+    actions:'<a class="btn sm primary" href="#/new/'+type+'">＋ 新增</a>',html:h,
+    after(){
+      const draw=()=>{
+        const qv=$('#mf').value.trim().toLowerCase();
+        const items=list.filter(e=>(!cat||e.category===cat)&&(!qv||(e.title+' '+e.body+' '+(e.tags||[]).join(' ')+' '+e.subject+' '+e.category).toLowerCase().includes(qv)));
+        $('#mlist').innerHTML=renderList(type,items);hydrateMedia($('#mlist'));
+      };
+      $('#mf').addEventListener('input',debounce(draw,120));draw();
+    }};
+}
+ACT.tlOrder=()=>{S.settings.tlOrder=S.settings.tlOrder==='asc'?'desc':'asc';saveSettings();route();};
+
+/* ===================== 單篇檢視 ===================== */
+function viewEntry(id){
+  const e=S.byId.get(id);if(!e)return viewNotFound();
+  const M=MODULES[e.type];let h='<div class="dt">';
+  if(e.deleted)h+='<div class="note warn"><span>這篇目前在回收桶裡。</span><button class="btn sm" data-act="restore" data-id="'+e.id+'">還原</button></div>';
+  if(e.type==='persona')h+='<div class="eyebrow-s">'+esc(e.subject||'未指定人物')+(e.version?'　<span class="badge">'+esc(e.version)+'</span>':'')+'</div>';
+  if(e.type==='lit'&&e.cover)h+='<img class="cover" data-media="'+e.cover+'" alt="">';
+  if(e.type==='image'&&e.mediaId)h+='<img class="hero-img" data-media="'+e.mediaId+'" data-act="lightbox" data-id="'+e.id+'" alt="'+esc(e.title)+'">';
+  h+='<h1>'+esc(e.title||'未命名')+'</h1><div class="meta"><a class="badge" style="text-decoration:none" href="#/m/'+e.type+'">'+M.short+'</a>'
+    +(e.category?'<a style="text-decoration:none" href="#/m/'+e.type+'?cat='+encodeURIComponent(e.category)+'">'+esc(e.category)+'</a>':'')
+    +(e.kind?'<span class="badge w">'+esc(e.kind)+'</span>':'')+(e.pinned?'<span class="badge w">核心</span>':'')
+    +(e.date?'<span>'+esc(e.date)+(e.type==='timeline'?'・'+esc(e.yearly?'每年':relDay(e.date)):'')+'</span>':'')
+    +(e.source?'<span>來源：'+esc(e.source)+'</span>':'')+'</div>';
+  if((e.tags||[]).length)h+='<div class="chips" style="margin-bottom:14px">'+e.tags.map(t=>'<a class="chip t" href="#/search?tag='+encodeURIComponent(t)+'">#'+esc(t)+'</a>').join('')+'</div>';
+  h+='<div class="bar"><a class="btn primary" href="#/edit/'+e.id+'">編輯</a><button class="btn" data-act="copyEntry" data-id="'+e.id+'">複製</button><button class="btn" data-act="more" data-id="'+e.id+'">更多</button></div>';
+  if(e.type==='lit'||e.type==='diary')h+='<div class="row-b" style="margin-bottom:10px"><span class="muted xs">字級</span><button class="btn sm" data-act="fs" data-d="-1">A−</button><button class="btn sm" data-act="fs" data-d="1">A＋</button></div>';
+  h+='<article class="prose'+(e.type==='lit'||e.type==='diary'?' read':'')+'" style="--fs:'+(S.settings.fontScale||1)+'">'+(e.body.trim()?mdRender(e.body):'<p class="muted">（沒有內容）</p>')+'</article>';
+  if(e.type==='lit'){
+    const root=(e.parentId&&S.byId.get(e.parentId))||e;
+    const rel=live().filter(x=>x.type==='lit'&&(x.id===root.id||x.parentId===root.id)).sort((a,b)=>(a.kind==='正文'?-1:1)-(b.kind==='正文'?-1:1)||(a.date||'').localeCompare(b.date||''));
+    if(rel.length>1)h+='<hr class="sep"><div class="eyebrow">同一系列</div><div class="list">'+rel.map(x=>'<a class="it'+(x.id===e.id?' pin':'')+'" href="#/e/'+x.id+'"><div class="t"><span class="badge'+(x.kind!=='正文'?' w':'')+'">'+esc(x.kind||'正文')+'</span>'+esc(x.title)+'</div></a>').join('')+'</div>';
+  }
+  if(e.type==='persona'){
+    const rel=live().filter(x=>x.type==='persona'&&x.subject===e.subject&&x.id!==e.id).sort(cmpOut);
+    if(rel.length)h+='<hr class="sep"><div class="eyebrow">'+esc(e.subject||'同一人物')+' 的其他檔案</div><div class="list">'+rel.map(x=>'<a class="it" href="#/e/'+x.id+'"><div class="t">'+esc(x.title)+(x.version?' <span class="badge">'+esc(x.version)+'</span>':'')+'</div></a>').join('')+'</div>';
+  }
+  h+='<p class="muted xs" style="margin-top:26px">建立 '+fmtDT(e.createdAt)+'　更新 '+fmtDT(e.updatedAt)+'</p></div>';
+  return{title:M.label,eyebrow:'ENTRY',back:'#/m/'+e.type,nav:'m:'+e.type,html:h};
+}
+ACT.fs=el=>{
+  const steps=[.9,1,1.15,1.3,1.5];let i=steps.findIndex(x=>Math.abs(x-(S.settings.fontScale||1))<.01);if(i<0)i=1;
+  i=Math.max(0,Math.min(steps.length-1,i+(+el.dataset.d)));S.settings.fontScale=steps[i];saveSettings();
+  const p=$('.prose');if(p)p.style.setProperty('--fs',steps[i]);
+};
+ACT.copyEntry=el=>{const e=S.byId.get(el.dataset.id);if(e)doCopy(blockMd(e,'#'),'Markdown');};
+ACT.copyTxt=el=>{closeModals();const e=S.byId.get(el.dataset.id);if(e)doCopy(blockTxt(e),'純文字');};
+ACT.dlMd=el=>{closeModals();const e=S.byId.get(el.dataset.id);if(!e)return;downloadBlob(new Blob([entryFileMd(e).replace(/\.\.\/\.\.\/media\//g,'media/')],{type:'text/markdown'}),safeName(e.title)+'.md');};
+ACT.shareEntry=async el=>{
+  closeModals();const e=S.byId.get(el.dataset.id);if(!e)return;
+  const text=blockTxt(e);
+  if(navigator.share){try{await navigator.share({title:e.title,text});return;}catch(x){if(x&&x.name==='AbortError')return;}}
+  doCopy(text,'純文字');
+};
+ACT.more=el=>{
+  const id=el.dataset.id;
+  modal({title:'更多',html:'<div class="menu"><button class="btn" data-act="copyTxt" data-id="'+id+'">複製為純文字</button><button class="btn" data-act="dlMd" data-id="'+id+'">下載為 .md 檔</button><button class="btn" data-act="shareEntry" data-id="'+id+'">分享</button><a class="btn" href="#/v/'+id+'" data-act="closeModal">版本紀錄與還原</a><button class="btn danger" data-act="delEntry" data-id="'+id+'">刪除…</button></div>'});
+};
+ACT.delEntry=async el=>{
+  closeModals();const e=S.byId.get(el.dataset.id);if(!e)return;
+  const ok=await confirmDlg({title:'刪除這一篇？',msg:'「'+esc(e.title||'未命名')+'」會先移到回收桶，之後可以在「設定 → 回收桶」還原。',ok:'移到回收桶',danger:true});
+  if(!ok)return;await softDelete(e.id);toast('已移到回收桶');go('#/m/'+e.type);
+};
+ACT.restore=async el=>{await restoreEntry(el.dataset.id);toast('已還原');route();};
+ACT.purge=async el=>{
+  const e=S.byId.get(el.dataset.id);if(!e)return;
+  const ok=await confirmDlg({title:'永久刪除？',msg:'「'+esc(e.title||'未命名')+'」與它的歷史版本會被永久刪除，無法復原。',ok:'永久刪除',danger:true});
+  if(!ok)return;await purgeEntry(e.id);await gcMedia();toast('已永久刪除');route();
+};
+ACT.lightbox=el=>{
+  const list=ofType('image').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.createdAt-a.createdAt);
+  let i=Math.max(0,list.findIndex(e=>e.id===el.dataset.id));if(!list.length)return;
+  const lb=document.createElement('div');lb.className='lb';
+  lb.innerHTML='<img alt=""><button class="btn sm x" data-lb="x">關閉</button>'+(list.length>1?'<button class="btn nv l" data-lb="p">‹</button><button class="btn nv r" data-lb="n">›</button>':'')+'<div class="cap"></div>';
+  document.body.appendChild(lb);document.body.classList.add('noscroll');
+  const img=$('img',lb);
+  const showImg=async()=>{const e=list[i];img.src=await mediaUrl(e.mediaId,'full');$('.cap',lb).textContent=(e.title||'')+'　'+(i+1)+' / '+list.length;};
+  const close=()=>{lb.remove();document.body.classList.remove('noscroll');document.removeEventListener('keydown',kd);};
+  const nav=d=>{i=(i+d+list.length)%list.length;showImg();};
+  const kd=ev=>{if(ev.key==='Escape')close();else if(ev.key==='ArrowLeft')nav(-1);else if(ev.key==='ArrowRight')nav(1);};
+  document.addEventListener('keydown',kd);
+  lb.addEventListener('click',ev=>{const t=ev.target.closest('[data-lb]');const k=t?t.dataset.lb:(ev.target===lb?'x':'');if(k==='x')close();else if(k==='p')nav(-1);else if(k==='n')nav(1);});
+  let sx=0;lb.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',ev=>{const dx=ev.changedTouches[0].clientX-sx;if(Math.abs(dx)>60&&list.length>1)nav(dx>0?-1:1);},{passive:true});
+  showImg();
+};
+
+/* ===================== 搜尋 ===================== */
+const SQ={q:'',tag:'',t:''};
+const tokensOf=q=>String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+function searchEntries({q,tag,t}){
+  const toks=tokensOf(q),res=[];
+  for(const e of live()){
+    if(t&&e.type!==t)continue;if(tag&&!(e.tags||[]).includes(tag))continue;
+    const T=(e.title||'').toLowerCase(),B=(e.body||'').toLowerCase(),G=(e.tags||[]).join(' ').toLowerCase(),C=((e.category||'')+' '+(e.subject||'')+' '+(e.kind||'')+' '+(e.source||'')+' '+(e.version||'')).toLowerCase();
+    let score=0,ok=true;
+    for(const k of toks){let s=0;if(T.includes(k))s+=10;if(G.includes(k))s+=6;if(C.includes(k))s+=4;if(B.includes(k))s+=1;if(!s){ok=false;break;}score+=s;}
+    if(ok)res.push({e,score});
+  }
+  res.sort((a,b)=>b.score-a.score||b.e.updatedAt-a.e.updatedAt);return res;
+}
+function hl(s,toks){
+  s=String(s);const low=s.toLowerCase(),rg=[];
+  toks.forEach(k=>{if(!k)return;let i=0;while((i=low.indexOf(k,i))>=0){rg.push([i,i+k.length]);i+=k.length;}});
+  rg.sort((a,b)=>a[0]-b[0]);const mg=[];
+  for(const r of rg){const l=mg[mg.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else mg.push(r.slice());}
+  let out='',p=0;for(const[a,b]of mg){out+=esc(s.slice(p,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';p=b;}
+  return out+esc(s.slice(p));
+}
+function snip(body,toks){
+  const pl=mdToPlain(body).replace(/\s+/g,' ').trim(),low=pl.toLowerCase();let idx=-1;
+  for(const k of toks){const i=low.indexOf(k);if(i>=0&&(idx<0||i<idx))idx=i;}
+  if(idx<0)return esc(pl.slice(0,110))+(pl.length>110?'…':'');
+  const st=Math.max(0,idx-30);return (st>0?'…':'')+hl(pl.slice(st,st+120),toks)+(st+120<pl.length?'…':'');
+}
+function resultItem(e,toks){
+  const M=MODULES[e.type];
+  return '<a class="it" href="#/e/'+e.id+'"><div class="t">'+hl(e.title||'未命名',toks)+'</div><div class="m"><span>'+M.short+(e.category?'・'+esc(e.category):'')+'</span>'+(e.date?'<span>'+esc(e.date)+'</span>':'')+'</div><div class="x">'+snip(e.body||'',toks)+'</div>'
+    +((e.tags||[]).length?'<div class="tg">'+e.tags.slice(0,6).map(t=>'<span class="chip t">#'+hl(t,toks)+'</span>').join('')+'</div>':'')+'</a>';
+}
+function runSearch(){
+  const box=$('#sres');if(!box)return;
+  const toks=tokensOf(SQ.q);
+  if(!toks.length&&!SQ.tag&&!SQ.t){
+    const cnt=new Map();live().forEach(e=>(e.tags||[]).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
+    const tags=[...cnt].sort((a,b)=>b[1]-a[1]).slice(0,60);
+    box.innerHTML=(tags.length?'<div class="eyebrow">標籤</div><div class="chips" style="margin-bottom:18px">'+tags.map(([t,n])=>'<a class="chip" href="#/search?tag='+encodeURIComponent(t)+'">#'+esc(t)+' '+n+'</a>').join('')+'</div>':'')
+      +'<div class="muted small">輸入關鍵字即可搜尋標題、內文、標籤與分類；多個關鍵字用空白隔開（需同時符合）。</div>';
+    return;
+  }
+  const res=searchEntries(SQ);
+  box.innerHTML=res.length?'<div class="muted small" style="margin-bottom:8px">'+res.length+' 筆結果'+(res.length>80?'（顯示前 80 筆）':'')+'</div><div class="list">'+res.slice(0,80).map(r=>resultItem(r.e,toks)).join('')+'</div>':'<div class="empty"><b>找不到</b>換個關鍵字，或放寬類型篩選試試。</div>';
+}
+function syncSearchUrl(){const p=new URLSearchParams();if(SQ.q)p.set('q',SQ.q);if(SQ.tag)p.set('tag',SQ.tag);if(SQ.t)p.set('t',SQ.t);try{history.replaceState(null,'','#/search'+(p.toString()?'?'+p:''));}catch(e){}}
+function viewSearch(q){
+  SQ.q=q.get('q')||'';SQ.tag=q.get('tag')||'';SQ.t=q.get('t')||'';
+  const types=[['','全部']].concat(MOD_ORDER.map(t=>[t,MODULES[t].short]));
+  const h='<input class="inp" id="sq" type="search" placeholder="搜尋標題、內文、標籤、分類" value="'+esc(SQ.q)+'" autocomplete="off" style="margin-bottom:12px">'
+    +'<div class="chips scroll" id="stypes">'+types.map(([k,l])=>'<button class="chip'+(SQ.t===k?' on':'')+'" data-act="stype" data-t="'+k+'">'+l+'</button>').join('')+'</div>'
+    +'<div id="stag">'+(SQ.tag?'<div class="note"><span>標籤：<b>#'+esc(SQ.tag)+'</b></span><button class="btn sm" data-act="clrtag">清除</button></div>':'')+'</div><div id="sres" style="margin-top:6px"></div>';
+  return{title:'搜尋',eyebrow:'SEARCH',nav:'search',html:h,after(){
+    const inp=$('#sq');inp.addEventListener('input',debounce(()=>{SQ.q=inp.value;syncSearchUrl();runSearch();},150));
+    runSearch();if(!SQ.q&&!SQ.tag&&!SQ.t)setTimeout(()=>{try{inp.focus({preventScroll:true});}catch(e){}},50);
+  }};
+}
+ACT.stype=el=>{SQ.t=el.dataset.t;$$('#stypes .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===SQ.t));syncSearchUrl();runSearch();};
+ACT.clrtag=()=>{SQ.tag='';$('#stag').innerHTML='';syncSearchUrl();runSearch();};
+
+/* ===================== 回收桶 ===================== */
+function viewTrash(){
+  const items=[...S.byId.values()].filter(e=>e.deleted).sort((a,b)=>b.deletedAt-a.deletedAt);
+  let h='<p class="muted small" style="margin:0 0 12px">刪除的內容先放在這裡，不會自動清除。</p>';
+  if(!items.length)h+='<div class="empty"><b>回收桶是空的</b></div>';
+  else{
+    h+='<div class="list">'+items.map(e=>'<div class="it"><div class="t">'+esc(e.title||'未命名')+'</div><div class="m"><span>'+MODULES[e.type].short+(e.category?'・'+esc(e.category):'')+'</span><span>刪除於 '+fmtDT(e.deletedAt)+'</span></div><div class="row-b" style="margin-top:10px"><button class="btn sm" data-act="restore" data-id="'+e.id+'">還原</button><a class="btn sm ghost" href="#/e/'+e.id+'">檢視</a><button class="btn sm danger" data-act="purge" data-id="'+e.id+'">永久刪除</button></div></div>').join('')+'</div>';
+    h+='<div style="margin-top:18px"><button class="btn danger" data-act="emptyTrash">清空回收桶…</button></div>';
+  }
+  return{title:'回收桶',eyebrow:'TRASH',back:'#/settings',nav:'settings',html:h};
+}
+ACT.emptyTrash=async()=>{
+  const items=[...S.byId.values()].filter(e=>e.deleted);if(!items.length)return;
+  const ok=await confirmDlg({title:'清空回收桶？',msg:'這 '+items.length+' 篇內容與它們的歷史版本會被永久刪除，無法復原。',ok:'永久刪除',danger:true,typeWord:'清空'});
+  if(!ok)return;await purgeEntries(items.map(e=>e.id));const g=await gcMedia();toast('已清空'+(g.n?'，並清理 '+g.n+' 張未使用的圖片':''));route();
+};
+
+/* ---- js4-editor.js ---- */
+/* ===================== 圖片挑選 ===================== */
+function pickMedia(){
+  return new Promise(res=>{
+    const ms=[...S.media.values()].sort((a,b)=>b.createdAt-a.createdAt);
+    const grid=ms.length?'<div class="mg">'+ms.map(m=>'<button type="button" data-mid="'+m.id+'"><img data-thumb="'+m.id+'" alt=""></button>').join('')+'</div>':'<p class="muted small">圖庫還沒有圖片，可以先上傳一張。</p>';
+    const mdl=modal({title:'選擇圖片',html:'<label class="btn" style="width:100%;margin-bottom:8px">從相簿／檔案上傳新圖片<input type="file" accept="image/*" id="pk-file" hidden></label><div id="pk-msg" class="muted xs"></div>'+grid,buttons:[{label:'取消',value:null}]});
+    hydrateMedia(mdl.el);
+    mdl.el.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(b)mdl.close(b.dataset.mid);});
+    const input=$('#pk-file',mdl.el),message=$('#pk-msg',mdl.el);
+    input.addEventListener('change',async ()=>{
+      const file=input.files[0];if(!file)return;
+      input.value='';input.disabled=true;message.textContent='處理中…';
+      try{
+        const media=await addMediaFromFile(file);
+        if(mdl.el.isConnected)mdl.close(media.id);
+      }catch(err){
+        message.textContent='失敗：'+(err&&err.message||err);
+      }finally{input.disabled=false;}
+    });
+    mdl.done.then(v=>res(v||null));
+  });
+}
+
+/* ===================== 編輯器 ===================== */
+let ED=null;
+const has=id=>!!$('#'+id);
+const dateLabel={diary:'日期',lit:'創作日期',timeline:'日期',memory:'日期（選填）',persona:'日期（選填）',image:'日期'};
+function autogrow(ta){ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight+4,Math.round(innerHeight*.42))+'px';}
+function collectForm(){
+  const g=id=>{const el=$('#'+id);return el?el.value:'';},c=id=>{const el=$('#'+id);return el?el.checked:false;};
+  return{title:g('f-title'),subject:g('f-subject'),version:g('f-version'),kind:g('f-kind'),parentId:g('f-parent'),category:g('f-cat'),date:g('f-date'),tags:g('f-tags'),source:g('f-source'),pinned:c('f-pinned'),yearly:c('f-yearly'),body:g('f-body'),cover:ED?ED.cover||'':'',mediaId:ED?ED.mediaId||'':''};
+}
+function fillForm(v){
+  const set=(id,val)=>{const el=$('#'+id);if(el)el.value=val==null?'':val;},chk=(id,val)=>{const el=$('#'+id);if(el)el.checked=!!val;};
+  set('f-title',v.title);set('f-subject',v.subject);set('f-version',v.version);set('f-kind',v.kind);set('f-parent',v.parentId);set('f-cat',v.category);set('f-date',v.date);set('f-tags',v.tags);set('f-source',v.source);chk('f-pinned',v.pinned);chk('f-yearly',v.yearly);set('f-body',v.body);
+  if(ED){ED.cover=v.cover||'';ED.mediaId=v.mediaId||ED.mediaId;}
+  refreshCover();refreshKind();refreshImg();const ta=$('#f-body');if(ta)autogrow(ta);
+}
+const saveDraft=debounce(()=>{
+  if(!ED||!ED.dirty||!$('#f-title'))return;
+  DB.put('meta',{key:'draft:'+ED.draftKey,val:Object.assign(collectForm(),{ts:Date.now()})}).catch(()=>{});
+},700);
+function refreshCover(){const b=$('#cvth');if(!b)return;b.innerHTML=ED.cover?'<img data-thumb="'+ED.cover+'" alt="">':'無封面';if(ED.cover)hydrateMedia(b);}
+function refreshImg(){const b=$('#imgprev');if(!b||!ED.mediaId)return;b.innerHTML='<img class="hero-img" style="cursor:default" data-media="'+ED.mediaId+'" alt="">';hydrateMedia(b);}
+function refreshKind(){const k=$('#f-kind'),w=$('#f-parent-wrap');if(k&&w)w.style.display=k.value&&k.value!=='正文'?'':'none';}
+function viewEditor({id,type,q}){
+  let e=null,isNew=false;
+  if(id){e=S.byId.get(id);if(!e)return viewNotFound();type=e.type;}
+  else{if(!MODULES[type])return viewNotFound();isNew=true;}
+  if(isNew&&type==='image')return viewImageUpload(q);
+  const M=MODULES[type],qq=q||new URLSearchParams();
+  const base=e?clone(e):newEntry(type,{category:qq.get('cat')||'',date:(type==='diary'||type==='timeline'||type==='lit')?(qq.get('date')||ymd()):'',kind:type==='lit'?(qq.get('kind')||'正文'):'',parentId:qq.get('parent')||'',subject:qq.get('subj')||''});
+  ED={id:base.id,isNew,type,orig:e,cover:base.cover||'',mediaId:base.mediaId||'',draftKey:isNew?'new:'+type:base.id,dirty:false,draft:null};
+  const cats=[...new Set([...M.cats,...ofType(type).map(x=>x.category).filter(Boolean)])];
+  const opts=a=>a.map(x=>'<option value="'+esc(x)+'">').join('');
+  let f='<div class="editor"><div id="draftbar"></div>';
+  f+='<label class="f"><span>標題</span><input class="inp" id="f-title" value="'+esc(base.title)+'" placeholder="'+(type==='diary'?'例：今天的小事':'標題')+'" autocomplete="off"></label>';
+  if(type==='persona'){
+    const subs=[...new Set(ofType('persona').map(x=>x.subject).filter(Boolean))];
+    f+='<div class="grid2"><label class="f"><span>人物</span><input class="inp" id="f-subject" list="dl-subj" value="'+esc(base.subject)+'" placeholder="人物名稱" autocomplete="off"><datalist id="dl-subj">'+opts(subs)+'</datalist></label><label class="f"><span>版本號</span><input class="inp" id="f-version" value="'+esc(base.version)+'" placeholder="例：V1.0" autocomplete="off"></label></div>';
+  }
+  if(type==='lit'){
+    const roots=ofType('lit').filter(x=>x.kind==='正文'&&x.id!==base.id);
+    f+='<div class="grid2"><label class="f"><span>篇別</span><select class="sel" id="f-kind">'+KINDS.map(k=>'<option'+(base.kind===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+      +'<label class="f" id="f-parent-wrap"><span>屬於哪一篇正文</span><select class="sel" id="f-parent"><option value="">（不指定）</option>'+roots.map(r=>'<option value="'+r.id+'"'+(base.parentId===r.id?' selected':'')+'>'+esc(r.title)+'</option>').join('')+'</select></label></div>';
+  }
+  f+='<div class="grid2"><label class="f"><span>分類</span><input class="inp" id="f-cat" list="dl-cat" value="'+esc(base.category)+'" placeholder="可自行輸入新分類" autocomplete="off"><datalist id="dl-cat">'+opts(cats)+'</datalist></label>'
+    +'<label class="f"><span>'+(dateLabel[type]||'日期')+'</span><input class="inp" id="f-date" type="date" value="'+esc(base.date)+'"></label></div>';
+  f+='<label class="f"><span>標籤（用空白或逗號分隔）</span><input class="inp" id="f-tags" value="'+esc((base.tags||[]).join(' '))+'" autocomplete="off"></label>';
+  if(type==='memory')f+='<label class="f"><span>來源／備註（選填）</span><input class="inp" id="f-source" value="'+esc(base.source)+'" placeholder="例如：哪一次對話、哪個平台" autocomplete="off"></label><label class="chk"><input type="checkbox" id="f-pinned"'+(base.pinned?' checked':'')+'>核心記憶（新窗召回時預設納入）</label>';
+  if(type==='timeline')f+='<label class="chk"><input type="checkbox" id="f-yearly"'+(base.yearly?' checked':'')+'>每年紀念（會在首頁倒數）</label>';
+  if(type==='lit')f+='<div class="f"><span style="display:block;font-size:12.5px;letter-spacing:.14em;color:var(--steel);margin-bottom:6px">封面</span><div class="cvbox"><div class="th" id="cvth">無封面</div><div class="row-b"><button type="button" class="btn sm" data-act="pickCover">選擇封面</button><button type="button" class="btn sm ghost" data-act="clearCover">移除</button></div></div></div>';
+  if(type==='image')f+='<div id="imgprev"></div><div style="margin-bottom:14px"><label class="btn sm">更換圖片<input type="file" id="f-newimg" accept="image/*" hidden></label><span class="muted xs" id="f-newimg-msg" style="margin-left:10px"></span></div>';
+  f+='<div class="f" style="margin-bottom:6px"><span style="display:block;font-size:12.5px;letter-spacing:.14em;color:var(--steel);margin-bottom:6px">'+(type==='image'?'說明':'內容')+'（支援 Markdown）</span>'
+    +'<div class="tools"><button type="button" class="btn" data-act="tb" data-k="h">標題</button><button type="button" class="btn" data-act="tb" data-k="b"><b>粗體</b></button><button type="button" class="btn" data-act="tb" data-k="q">引言</button><button type="button" class="btn" data-act="tb" data-k="ul">清單</button><button type="button" class="btn" data-act="tb" data-k="hr">分隔線</button><button type="button" class="btn" data-act="tb" data-k="img">圖片</button><button type="button" class="btn" id="prevbtn" data-act="tb" data-k="prev">預覽</button></div>'
+    +'<textarea class="txa" id="f-body" spellcheck="false">'+esc(base.body)+'</textarea><div class="prev prose'+(type==='lit'||type==='diary'?' read':'')+'" id="f-prev" hidden></div></div>';
+  f+='<div class="savebar"><button type="button" class="btn" data-act="cancelEdit">取消</button><button type="button" class="btn primary" data-act="save">儲存</button></div></div>';
+  const back=isNew?'#/m/'+type:'#/e/'+base.id;
+  return{title:(isNew?'新增':'編輯')+M.short,eyebrow:'EDITOR',back,nav:'m:'+type,html:f,after(){
+    const ta=$('#f-body');autogrow(ta);refreshCover();refreshKind();refreshImg();
+    const k=$('#f-kind');if(k)k.addEventListener('change',refreshKind);
+    const ni=$('#f-newimg');if(ni)ni.addEventListener('change',async ev=>{
+      const file=ev.target.files[0];if(!file)return;const msg=$('#f-newimg-msg');msg.textContent='處理中…';
+      try{const m=await addMediaFromFile(file);ED.mediaId=m.id;ED.dirty=true;refreshImg();msg.textContent='已更換，記得按儲存';saveDraft();}catch(err){msg.textContent='失敗：'+(err&&err.message||err);}
+    });
+    DB.get('meta','draft:'+ED.draftKey).then(r=>{
+      const d=r&&r.val;if(!d||!ED||!$('#draftbar'))return;
+      if(!isNew&&d.ts<=e.updatedAt){DB.del('meta','draft:'+ED.draftKey).catch(()=>{});return;}
+      if(!d.title&&!d.body)return;
+      ED.draft=d;$('#draftbar').innerHTML='<div class="note"><span>找到 '+fmtDT(d.ts)+' 還沒儲存的草稿。</span><button type="button" class="btn sm primary" data-act="draftRestore">還原草稿</button><button type="button" class="btn sm" data-act="draftDiscard">丟棄</button></div>';
+    }).catch(()=>{});
+  }};
+}
+document.addEventListener('input',e=>{
+  if(!ED||!$('#f-title')||!e.target.closest('.editor'))return;
+  ED.dirty=true;saveDraft();if(e.target.id==='f-body')autogrow(e.target);
+});
+document.addEventListener('change',e=>{if(ED&&$('#f-title')&&e.target.closest('.editor')&&e.target.type==='checkbox'){ED.dirty=true;saveDraft();}});
+ACT.draftRestore=()=>{if(!ED||!ED.draft)return;const d=ED.draft;fillForm(d);ED.dirty=true;$('#draftbar').innerHTML='';toast('已還原草稿，確認後記得儲存');};
+ACT.draftDiscard=async()=>{if(!ED)return;await DB.del('meta','draft:'+ED.draftKey).catch(()=>{});ED.draft=null;$('#draftbar').innerHTML='';toast('已丟棄草稿');};
+ACT.tb=async el=>{
+  const ta=$('#f-body'),k=el.dataset.k;if(!ta)return;
+  if(k==='prev'){
+    const pv=$('#f-prev'),btn=$('#prevbtn');
+    if(pv.hidden){pv.innerHTML=ta.value.trim()?mdRender(ta.value):'<p class="muted">（還沒有內容）</p>';pv.hidden=false;ta.hidden=true;btn.textContent='繼續編輯';hydrateMedia(pv);}
+    else{pv.hidden=true;ta.hidden=false;btn.textContent='預覽';}
+    return;
+  }
+  if(ta.hidden){toast('請先切回編輯');return;}
+  if(k==='img'){
+    const id=await pickMedia();if(!id||!ta.isConnected)return;
+    ta.setRangeText('\n![圖片](media:'+id+')\n',ta.selectionStart,ta.selectionEnd,'end');
+  }else{
+    const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value,sel=v.slice(s,en),ls=v.lastIndexOf('\n',s-1)+1;
+    if(k==='b')ta.setRangeText('**'+(sel||'粗體')+'**',s,en,'select');
+    else if(k==='hr')ta.setRangeText('\n\n---\n\n',s,en,'end');
+    else{const pre={h:'## ',q:'> ',ul:'- '}[k];ta.setRangeText(v.slice(ls,en).split('\n').map(l=>pre+l).join('\n'),ls,en,'end');}
+  }
+  ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));
+};
+ACT.pickCover=async()=>{const editor=ED,cover=$('#cvth');const id=await pickMedia();if(!id||ED!==editor||!cover?.isConnected)return;ED.cover=id;ED.dirty=true;refreshCover();saveDraft();};
+ACT.clearCover=()=>{ED.cover='';ED.dirty=true;refreshCover();saveDraft();};
+ACT.cancelEdit=async()=>{
+  const back=ED&&ED.orig?'#/e/'+ED.id:'#/m/'+(ED?ED.type:'');
+  if(ED&&ED.dirty){const ok=await confirmDlg({title:'離開編輯？',msg:'你有還沒儲存的修改。草稿會自動保留，下次進來編輯時可以還原。',ok:'離開'});if(!ok)return;saveDraft.flush();}
+  go(ED&&ED.orig?back:(back==='#/m/'?'#/':back));
+};
+ACT.save=async()=>{
+  if(!ED)return;
+  const v=collectForm(),e=ED.orig?clone(ED.orig):newEntry(ED.type,{id:ED.id});
+  e.body=v.body.replace(/\s+$/,'');e.tags=parseTags(v.tags);e.category=v.category.trim();e.date=v.date||'';e.title=v.title.trim();
+  if(has('f-subject'))e.subject=v.subject.trim();if(has('f-version'))e.version=v.version.trim();
+  if(has('f-source'))e.source=v.source.trim();if(has('f-pinned'))e.pinned=v.pinned;if(has('f-yearly'))e.yearly=v.yearly;
+  if(has('f-kind')){e.kind=v.kind;e.parentId=v.kind==='正文'?'':v.parentId;}
+  if(ED.type==='lit')e.cover=ED.cover||'';
+  if(ED.type==='image')e.mediaId=ED.mediaId||e.mediaId;
+  if(ED.type==='timeline'&&!e.date){toast('時間軸的項目需要填日期');$('#f-date').focus();return;}
+  if(!e.title)e.title=(ED.type==='diary'&&e.date)?e.date+' 日記':(excerpt(e.body,18)||'未命名');
+  if(ED.orig&&sigOf(ED.orig)===sigOf(e)){await DB.del('meta','draft:'+ED.draftKey).catch(()=>{});ED.dirty=false;toast('沒有變更');go('#/e/'+e.id);return;}
+  try{await saveEntry(e);}catch(err){console.error(err);toast('儲存失敗：'+writeError(err),5000);return;}
+  await DB.del('meta','draft:'+ED.draftKey).catch(()=>{});ED.dirty=false;toast('已儲存');go('#/e/'+e.id);
+};
+
+/* ===================== 圖片上傳（影像館） ===================== */
+function viewImageUpload(q){
+  const cats=MODULES.image.cats,mode={original:'保留原檔',balanced:'平衡（大圖自動縮小）',small:'省空間'}[S.settings.imgMode]||'平衡';
+  const h='<div class="card"><div class="eyebrow">UPLOAD</div><h2>加入影像館</h2><p class="muted small" style="margin:6px 0 14px">可以一次選多張，每張會建立一筆，之後再逐張修改標題與分類。</p>'
+    +'<label class="f"><span>分類</span><input class="inp" id="u-cat" list="dl-ucat" value="'+esc((q&&q.get('cat'))||cats[0])+'" autocomplete="off"><datalist id="dl-ucat">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></label>'
+    +'<label class="f"><span>標籤（選填）</span><input class="inp" id="u-tags" placeholder="用空白或逗號分隔" autocomplete="off"></label>'
+    +'<label class="btn primary" style="width:100%">選擇圖片<input type="file" id="u-file" accept="image/*" multiple hidden></label>'
+    +'<div class="prog" id="u-prog" hidden><i id="u-bar"></i></div><div id="u-msg" class="muted small" style="margin-top:12px"></div>'
+    +'<p class="xs muted" style="margin:14px 0 0">圖片處理方式：'+mode+'（可到「設定」調整）。圖片只會存在這個裝置的瀏覽器裡。</p></div>';
+  return{title:'上傳圖片',eyebrow:'IMAGE',back:'#/m/image',nav:'m:image',html:h,after(){$('#u-file').addEventListener('change',ev=>uploadImages([...ev.target.files]));}};
+}
+async function uploadImages(files){
+  if(!files.length)return;
+  const cat=$('#u-cat').value.trim(),tags=parseTags($('#u-tags').value),msg=$('#u-msg'),bar=$('#u-bar');
+  $('#u-prog').hidden=false;let ok=0;const fail=[];
+  for(let i=0;i<files.length;i++){
+    const f=files[i];msg.textContent='處理中 '+(i+1)+' / '+files.length+'：'+f.name;
+    try{
+      const m=await addMediaFromFile(f);
+      const e=newEntry('image',{title:(f.name||'圖片').replace(/\.[^.]+$/,''),category:cat,tags,date:f.lastModified?ymd(new Date(f.lastModified)):ymd(),mediaId:m.id});
+      await saveEntry(e);ok++;
+    }catch(err){console.error(err);fail.push(f.name+'（'+(err&&err.message||'失敗')+'）');}
+    bar.style.width=Math.round((i+1)/files.length*100)+'%';
+  }
+  msg.innerHTML='完成：'+ok+' 張'+(fail.length?'；失敗 '+fail.length+' 張：<br>'+fail.map(esc).join('<br>'):'')+'<div style="margin-top:12px"><a class="btn" href="#/m/image">到影像館</a></div>';
+  if(ok){toast('已加入 '+ok+' 張');if(!fail.length)go('#/m/image');}
+}
+
+/* ===================== 版本紀錄 ===================== */
+const VERS=new Map();
+function diffLines(a,b){
+  const A=a.split('\n'),B=b.split('\n'),n=A.length,m=B.length;if(n*m>4e6)return null;
+  const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const out=[];let i=0,j=0;
+  while(i<n&&j<m){if(A[i]===B[j]){out.push([' ',A[i]]);i++;j++;}else if(dp[i+1][j]>=dp[i][j+1]){out.push(['-',A[i]]);i++;}else{out.push(['+',B[j]]);j++;}}
+  while(i<n)out.push(['-',A[i++]]);while(j<m)out.push(['+',B[j++]]);
+  return out;
+}
+function renderDiff(ops){
+  if(!ops.some(o=>o[0]!==' '))return '<div class="z">正文內容相同</div>';
+  const keep=new Array(ops.length).fill(false);
+  ops.forEach((o,i)=>{if(o[0]!==' ')for(let k=Math.max(0,i-2);k<=Math.min(ops.length-1,i+2);k++)keep[k]=true;});
+  let out='',sk=0;
+  ops.forEach((o,i)=>{
+    if(!keep[i]){sk++;return;}
+    if(sk){out+='<div class="z">⋯ '+sk+' 行未變 ⋯</div>';sk=0;}
+    out+='<div class="'+(o[0]==='+'?'a':o[0]==='-'?'d':'')+'">'+(o[0]===' '?'　':o[0])+' '+esc(o[1])+'</div>';
+  });
+  if(sk)out+='<div class="z">⋯ '+sk+' 行未變 ⋯</div>';
+  return out;
+}
+function viewVersions(id){
+  const e=S.byId.get(id);if(!e)return viewNotFound();
+  return{title:'版本紀錄',eyebrow:'HISTORY',back:'#/e/'+id,nav:'m:'+e.type,
+    html:'<div class="note"><span>「'+esc(e.title||'未命名')+'」每次儲存有變更時，會自動留下儲存前的版本（最多保留 '+VER_MAX+' 個）。還原不會覆蓋歷史，目前的內容也會被存成新的一筆版本。</span></div><div id="vlist"><p class="muted">讀取中…</p></div>',
+    async after(){
+      const vs=(await DB.byEntry(id)).sort((a,b)=>b.savedAt-a.savedAt);VERS.clear();vs.forEach(v=>VERS.set(v.vid,v));
+      const box=$('#vlist');if(!box)return;
+      if(!vs.length){box.innerHTML='<div class="empty"><b>還沒有歷史版本</b>第一次修改並儲存後，這裡就會出現。</div>';return;}
+      box.innerHTML=vs.map(v=>{const d=v.snap.body.length-e.body.length;
+        return '<div class="vi"><div class="h"><b>'+esc(fmtDT(v.ts))+'</b>'+(v.snap.version?'<span class="badge">'+esc(v.snap.version)+'</span>':'')+'<span class="muted xs">於 '+esc(fmtDT(v.savedAt))+' 被新版本取代</span></div>'
+          +'<div class="small" style="margin:6px 0">'+esc(v.snap.title||'未命名')+'　<span class="muted">'+v.snap.body.length+' 字（與目前相差 '+(d>0?'+':'')+d+'）</span></div>'
+          +'<div class="row-b"><button class="btn sm" data-act="verDiff" data-vid="'+v.vid+'">與目前比較</button><button class="btn sm danger" data-act="verRestore" data-vid="'+v.vid+'">還原到這版</button></div><div class="vd"></div></div>';}).join('');
+    }};
+}
+ACT.verDiff=el=>{
+  const v=VERS.get(el.dataset.vid),box=el.closest('.vi').querySelector('.vd');if(!v||!box)return;
+  if(box.innerHTML){box.innerHTML='';return;}
+  const cur=S.byId.get(v.entryId),s=v.snap,meta=[];
+  [['title','標題'],['category','分類'],['subject','人物'],['version','版本號'],['date','日期'],['kind','篇別']].forEach(([k,l])=>{if((cur[k]||'')!==(s[k]||''))meta.push(l+'：「'+(cur[k]||'空')+'」→「'+(s[k]||'空')+'」');});
+  if((cur.tags||[]).join(' ')!==(s.tags||[]).join(' '))meta.push('標籤：'+((cur.tags||[]).join(' ')||'空')+' → '+((s.tags||[]).join(' ')||'空'));
+  const ops=diffLines(cur.body,s.body);
+  box.innerHTML='<div class="muted xs" style="margin-top:10px">還原後的變化：綠＝這版有、目前沒有；紅＝目前有、這版沒有。</div>'
+    +(meta.length?'<div class="small" style="margin-top:8px">'+meta.map(esc).join('<br>')+'</div>':'')
+    +'<div class="diff">'+(ops?renderDiff(ops):'<div class="z">內容太長，無法逐行比較</div>')+'</div>';
+};
+ACT.verRestore=async el=>{
+  const v=VERS.get(el.dataset.vid);if(!v)return;const cur=S.byId.get(v.entryId);if(!cur)return;
+  const ok=await confirmDlg({title:'還原到這個版本？',msg:'會用 '+esc(fmtDT(v.ts))+' 的內容取代目前內容。目前的內容會先存進版本紀錄，隨時可以再還原回來。',ok:'還原',danger:true});
+  if(!ok)return;
+  const e=Object.assign(clone(v.snap),{id:cur.id,deleted:cur.deleted,deletedAt:cur.deletedAt,createdAt:cur.createdAt});
+  try{await saveEntry(e);toast('已還原');go('#/e/'+cur.id);}catch(err){toast('還原失敗：'+(err&&err.message||err));}
+};
+
+/* ---- js5-recall-backup-settings.js ---- */
+/* ===================== 記憶備援中心：召回 ===================== */
+const subTabs=a=>'<div class="tabs2"><a href="#/recall" class="'+(a==='recall'?'on':'')+'">召回</a><a href="#/backup" class="'+(a==='backup'?'on':'')+'">備份與還原</a></div>';
+const R={sel:new Set(),parts:[],done:new Set(),q:'',t:''};
+const recallCands=()=>live().filter(e=>e.type!=='image').sort(cmpOut);
+function smartSelect(mode){
+  const L=recallCands();
+  if(mode==='new')return L.filter(e=>e.type==='persona'||(e.type==='memory'&&e.pinned)).map(e=>e.id);
+  if(mode==='migrate')return L.filter(e=>e.type==='persona'||e.type==='memory'||e.type==='timeline').map(e=>e.id);
+  return [];
+}
+function splitLong(p,limit){
+  const out=[];let cur='';
+  for(const para of p.split(/\n{2,}/)){
+    if(para.length>limit){if(cur){out.push(cur);cur='';}for(let i=0;i<para.length;i+=limit)out.push(para.slice(i,i+limit));continue;}
+    if(cur&&cur.length+2+para.length>limit){out.push(cur);cur=para;}else cur=cur?cur+'\n\n'+para:para;
+  }
+  if(cur)out.push(cur);return out;
+}
+function chunkParts(head,pieces,foot,limit,mode,sep){
+  const units=[];pieces.forEach(p=>{if(p.length<=limit)units.push(p);else units.push(...splitLong(p,limit));});
+  const bodies=[];let cur='';
+  for(const u of units){if(cur&&cur.length+sep.length+u.length>limit){bodies.push(cur);cur=u;}else cur=cur?cur+sep+u:u;}
+  if(cur)bodies.push(cur);if(!bodies.length)bodies.push('');
+  const n=bodies.length;
+  return bodies.map((b,i)=>[ '【第 '+(i+1)+' / '+n+' 段】',i===0?head:'',b,i===n-1?foot:(mode==='plain'?'':'（尚未結束，還有 '+(n-i-1)+' 段。請先不要回覆，等我貼完。）')].filter(Boolean).join('\n\n'));
+}
+function recallBuild(){
+  const rc=S.settings.recall,mode=rc.mode;
+  const ents=[...R.sel].map(id=>S.byId.get(id)).filter(e=>e&&!e.deleted&&e.type!=='image').sort(cmpOut);
+  const tpl=S.settings.templates[mode],fmt=mode==='plain'?blockTxt:e=>blockMd(e,'##'),sep=mode==='plain'?'\n\n':'\n\n---\n\n';
+  const pieces=ents.map(fmt),chars=pieces.reduce((n,p)=>n+p.length,0);
+  const fill=s=>String(s||'').replace(/\{\{date\}\}/g,ymd()).replace(/\{\{count\}\}/g,ents.length).replace(/\{\{chars\}\}/g,chars).trim();
+  const head=fill(tpl.head),foot=fill(tpl.foot),limit=rc.chunk|0;
+  const parts=ents.length?(limit?chunkParts(head,pieces,foot,limit,mode,sep):[[head,pieces.join(sep),foot].filter(Boolean).join('\n\n')]):[];
+  return{parts,ents,chars};
+}
+function recallRowMeta(e){return MODULES[e.type].short+(e.category?'・'+esc(e.category):'')+(e.subject?'・'+esc(e.subject):'')+'　'+(e.body||'').length+' 字';}
+function viewRecall(){
+  const rc=S.settings.recall,L=recallCands();
+  if(!rc.init){rc.sel=smartSelect(rc.mode);rc.init=true;saveSettings();}
+  const valid=new Set(L.map(e=>e.id));R.sel=new Set(rc.sel.filter(id=>valid.has(id)));R.done=new Set();R.q='';R.t='';
+  const groups=MOD_ORDER.filter(t=>t!=='image'&&L.some(e=>e.type===t));
+  let h=subTabs('recall');
+  h+='<section class="card"><div class="eyebrow">STEP 01</div><h2>這次要拿去做什麼？</h2><div class="seg" id="rseg">'+Object.keys(MODE_INFO).map(k=>'<button type="button" data-act="rmode" data-m="'+k+'" class="'+(rc.mode===k?'on':'')+'">'+MODE_INFO[k].label+'</button>').join('')+'</div><p class="muted small" id="rdesc" style="margin:0">'+MODE_INFO[rc.mode].desc+'</p></section>';
+  h+='<section class="card"><div class="eyebrow">STEP 02</div><h2>選擇記憶模組</h2>';
+  if(!L.length)h+='<div class="empty"><b>還沒有可選的內容</b>先到各模組新增，或到「備份與還原」匯入。</div>';
+  else{
+    h+='<div class="row-b" style="margin:8px 0 10px"><button type="button" class="btn sm" data-act="rsmart">智慧預選</button><button type="button" class="btn sm" data-act="rall">全選</button><button type="button" class="btn sm" data-act="rnone">全不選</button></div>';
+    h+='<div class="row-b" style="margin-bottom:10px"><select class="sel" id="rpreset" style="flex:1;min-width:0"><option value="">我的召回組合…</option>'+S.settings.presets.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'（'+p.ids.length+'）</option>').join('')+'</select><button type="button" class="btn sm" data-act="rpApply">套用</button><button type="button" class="btn sm" data-act="rpSave">另存</button><button type="button" class="btn sm ghost" data-act="rpDel">刪</button></div>';
+    h+='<input class="inp" id="rq" type="search" placeholder="篩選模組（標題、內文、標籤）" autocomplete="off">';
+    h+='<div class="chips scroll" id="rtypes" style="margin-top:10px"><button type="button" class="chip on" data-act="rtype" data-t="">全部</button>'+groups.map(t=>'<button type="button" class="chip" data-act="rtype" data-t="'+t+'">'+MODULES[t].short+'</button>').join('')+'</div>';
+    h+='<div class="pick" id="rpick">'+groups.map(t=>'<div class="g" data-g="'+t+'">'+MODULES[t].label+'<button type="button" data-act="rgrp" data-t="'+t+'">全選／取消</button></div>'
+      +L.filter(e=>e.type===t).map(e=>'<label data-id="'+e.id+'" data-t="'+t+'" data-s="'+esc((e.title+' '+e.body+' '+(e.tags||[]).join(' ')+' '+e.category+' '+e.subject).toLowerCase())+'"><input type="checkbox"'+(R.sel.has(e.id)?' checked':'')+'><div><div class="t">'+(e.pinned?'<span class="badge w">核心</span> ':'')+esc(e.title||'未命名')+'</div><div class="m">'+recallRowMeta(e)+'</div></div></label>').join('')).join('')+'</div>';
+    h+='<div class="stat"><span id="rstat"></span></div>';
+  }
+  h+='</section>';
+  h+='<section class="card"><div class="eyebrow">STEP 03</div><h2>複製或匯出</h2><label class="f" style="margin-top:10px"><span>分段（避免一次貼太長被截斷）</span><select class="sel" id="rchunk">'+[[0,'不分段，一次複製'],[3000,'每段約 3,000 字'],[6000,'每段約 6,000 字'],[10000,'每段約 10,000 字'],[20000,'每段約 20,000 字']].map(([v,l])=>'<option value="'+v+'"'+((rc.chunk|0)===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><div id="rout"></div></section>';
+  return{title:'記憶備援中心',eyebrow:'RECALL',nav:'recall',html:h,after(){
+    const pick=$('#rpick');
+    if(pick)pick.addEventListener('change',ev=>{const lb=ev.target.closest('label[data-id]');if(!lb)return;if(ev.target.checked)R.sel.add(lb.dataset.id);else R.sel.delete(lb.dataset.id);recallRefresh();});
+    const rq=$('#rq');if(rq)rq.addEventListener('input',debounce(()=>{R.q=rq.value.trim().toLowerCase();recallFilter();},120));
+    const ck=$('#rchunk');ck.addEventListener('change',()=>{rc.chunk=+ck.value;saveSettings();recallRefresh();});
+    recallRefresh();
+  }};
+}
+function recallFilter(){
+  $$('#rpick label').forEach(l=>l.classList.toggle('hide',!((!R.t||l.dataset.t===R.t)&&(!R.q||l.dataset.s.includes(R.q)))));
+  $$('#rpick .g').forEach(g=>{g.style.display=(!R.t||g.dataset.g===R.t)?'':'none';});
+}
+function recallRefresh(){
+  const rc=S.settings.recall;rc.sel=[...R.sel];saveSettings();
+  const b=recallBuild();R.parts=b.parts;R.done=new Set();
+  const st=$('#rstat');if(st)st.textContent='已選 '+b.ents.length+' 項・內文約 '+b.chars.toLocaleString()+' 字'+(R.parts.length>1?'・分 '+R.parts.length+' 段':'');
+  const out=$('#rout');if(!out)return;
+  if(!b.ents.length){out.innerHTML='<div class="empty" style="padding:22px 0"><b>還沒有選任何模組</b>在上面勾選，或按「智慧預選」。</div>';return;}
+  const btns='<div class="row-b" style="margin-top:12px"><button type="button" class="btn primary" data-act="rcopy">一鍵複製</button><button type="button" class="btn" data-act="rshare">分享</button><button type="button" class="btn" data-act="rdl">下載 .'+MODE_INFO[rc.mode].ext+'</button></div>';
+  if(R.parts.length===1){
+    out.innerHTML='<div class="muted xs" style="margin-bottom:6px">共 '+R.parts[0].length.toLocaleString()+' 字。下面的文字可以直接修改，複製的是你看到的內容；調整上方選取後會重新產生。</div><textarea class="txa out" id="rtext" spellcheck="false"></textarea>'+btns;
+    const ta=$('#rtext');ta.value=R.parts[0];ta.style.height=Math.min(520,Math.max(220,ta.scrollHeight))+'px';ta.style.height=Math.min(520,Math.max(220,ta.scrollHeight+4))+'px';
+  }else{
+    out.innerHTML='<div class="row-b"><button type="button" class="btn primary" data-act="rnext">複製下一段</button><span class="muted small" id="rprog"></span></div>'
+      +R.parts.map((p,i)=>'<div class="part" data-i="'+i+'"><div class="ph"><b>第 '+(i+1)+' / '+R.parts.length+' 段</b><span class="muted">'+p.length.toLocaleString()+' 字</span><span class="sp"></span><button type="button" class="btn sm" data-act="rcopyPart" data-i="'+i+'">複製</button></div><pre>'+esc(p.slice(0,260))+(p.length>260?'…':'')+'</pre></div>').join('')
+      +'<div class="row-b" style="margin-top:12px"><button type="button" class="btn" data-act="rshare">分享全部</button><button type="button" class="btn" data-act="rdl">下載全部 .'+MODE_INFO[rc.mode].ext+'</button></div>';
+    recallProgress();
+  }
+}
+function recallProgress(){
+  const n=R.parts.length,d=R.done.size,p=$('#rprog');if(p)p.textContent='已複製 '+d+' / '+n;
+  $$('#rout .part').forEach(x=>x.classList.toggle('done',R.done.has(+x.dataset.i)));
+  const nb=$('[data-act=rnext]');if(nb)nb.textContent=d>=n?'全部複製完了（再按一次從頭）':'複製下一段（第 '+(Math.min(...[...Array(n).keys()].filter(i=>!R.done.has(i)))+1)+' 段）';
+}
+const recallText=()=>{const t=$('#rtext');return t?t.value:R.parts.join('\n\n==========\n\n');};
+ACT.rmode=el=>{const rc=S.settings.recall;rc.mode=el.dataset.m;saveSettings();$$('#rseg button').forEach(b=>b.classList.toggle('on',b.dataset.m===rc.mode));$('#rdesc').textContent=MODE_INFO[rc.mode].desc;recallRefresh();};
+function setSel(ids){R.sel=new Set(ids);$$('#rpick label[data-id]').forEach(l=>{l.querySelector('input').checked=R.sel.has(l.dataset.id);});recallRefresh();}
+ACT.rsmart=()=>{setSel(smartSelect(S.settings.recall.mode));toast(S.settings.recall.mode==='new'||S.settings.recall.mode==='migrate'?'已預選人格檔案與核心內容':'這個模式沒有預設，請自行勾選');};
+ACT.rall=()=>setSel(recallCands().map(e=>e.id));
+ACT.rnone=()=>setSel([]);
+ACT.rtype=el=>{R.t=el.dataset.t;$$('#rtypes .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===R.t));recallFilter();};
+ACT.rgrp=el=>{const t=el.dataset.t,ids=recallCands().filter(e=>e.type===t).map(e=>e.id),all=ids.every(i=>R.sel.has(i));const s=new Set(R.sel);ids.forEach(i=>all?s.delete(i):s.add(i));setSel([...s]);};
+ACT.rcopy=async()=>{const t=recallText();await doCopy(t,MODE_INFO[S.settings.recall.mode].label);};
+ACT.rcopyPart=async el=>{const i=+el.dataset.i,ok=await doCopy(R.parts[i],'第 '+(i+1)+' 段');if(ok){R.done.add(i);recallProgress();}};
+ACT.rnext=async()=>{
+  const n=R.parts.length;if(R.done.size>=n)R.done=new Set();
+  let i=0;while(R.done.has(i)&&i<n)i++;
+  const ok=await doCopy(R.parts[i],'第 '+(i+1)+' / '+n+' 段');if(ok){R.done.add(i);recallProgress();}
+};
+ACT.rshare=async()=>{const t=recallText();if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e&&e.name==='AbortError')return;}}doCopy(t,'已改為複製');};
+ACT.rdl=()=>{const rc=S.settings.recall,ext=MODE_INFO[rc.mode].ext;downloadBlob(new Blob([recallText()],{type:ext==='md'?'text/markdown':'text/plain'}),'召回包-'+MODE_INFO[rc.mode].label+'-'+stamp()+'.'+ext);};
+ACT.rpSave=async()=>{
+  if(!R.sel.size){toast('先勾選至少一個模組');return;}
+  const name=await askText({title:'另存召回組合',label:'組合名稱',placeholder:'例如：新聊天窗基本包'});if(!name)return;
+  S.settings.presets.push({id:uid('p'),name,ids:[...R.sel]});saveSettings();toast('已儲存組合');route();
+};
+ACT.rpApply=()=>{const id=$('#rpreset').value,p=S.settings.presets.find(x=>x.id===id);if(!p){toast('請先選一個組合');return;}setSel(p.ids.filter(i=>S.byId.has(i)&&!S.byId.get(i).deleted));toast('已套用「'+p.name+'」');};
+ACT.rpDel=async()=>{
+  const id=$('#rpreset').value,p=S.settings.presets.find(x=>x.id===id);if(!p){toast('請先選一個組合');return;}
+  const ok=await confirmDlg({title:'刪除這個組合？',msg:'只會刪除「'+esc(p.name)+'」這個勾選清單，不會刪除任何內容。',ok:'刪除',danger:true});if(!ok)return;
+  S.settings.presets=S.settings.presets.filter(x=>x.id!==id);saveSettings();route();
+};
+
+/* ===================== 備份與還原 ===================== */
+const LAST={};let PEND=null,restoreSelection=0;
+function askBackupPassword(create){
+  const m=modal({title:create?'設定備份密碼':'解鎖加密備份',
+    html:'<label class="f"><span>備份密碼</span><input class="inp" type="password" id="backup-password" autocomplete="'+(create?'new-password':'off')+'"></label>'+
+      (create?'<label class="f"><span>再次輸入備份密碼</span><input class="inp" type="password" id="backup-confirm" autocomplete="new-password"></label>':''),
+    buttons:[{label:'取消',value:null},{label:create?'加密':'解鎖',value:'ok',cls:'primary',onClick:()=>{
+      const password=$('#backup-password',m.el).value;
+      if(!password||password.length>1024){toast('請輸入 1 至 1024 字元的密碼');return false;}
+      if(create&&(password.length<12||password!==$('#backup-confirm',m.el).value)){
+        toast('密碼須至少 12 個字元，兩次輸入須相同');return false;
+      }
+      m.password=password;
+      $('#backup-password',m.el).value='';
+      if(create)$('#backup-confirm',m.el).value='';
+    }}]});
+  return m.done.then(value=>value==='ok'?m.password:null);
+}
+
+function markBackedUp(){S.settings.lastBackupAt=Date.now();S.settings.changes=0;saveSettingsNow().catch(()=>{});const el=$('#bk-status');if(el)el.innerHTML=bkStatusHtml();}
+function bkStatusHtml(){
+  const s=S.settings,days=s.lastBackupAt?Math.floor((Date.now()-s.lastBackupAt)/864e5):null;
+  return '<dl class="kv"><dt>內容</dt><dd>'+live().length+' 篇・'+S.media.size+' 張圖片</dd><dt>上次匯出備份</dt><dd>'+(s.lastBackupAt?fmtDT(s.lastBackupAt)+'（'+(days===0?'今天':days+' 天前')+'）':'從未')+'</dd><dt>備份後的變動</dt><dd>'+(s.changes||0)+' 筆</dd><dt>瀏覽器儲存用量</dt><dd id="bk-usage">計算中…</dd></dl>';
+}
+function resCard(kind,r,info){
+  let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([r.blob.slice(0,1)],r.name,{type:r.blob.type})]}));}catch(e){}
+  return '<div class="note" style="flex-direction:column;align-items:stretch;margin-top:12px"><div><b style="word-break:break-all">'+esc(r.name)+'</b><br><span class="small muted">'+bytes(r.blob.size)+(info?'・'+info:'')+'</span></div><div class="row-b">'+(can?'<button type="button" class="btn primary" data-act="bkDeliver" data-k="'+kind+'">存到「檔案」／分享</button>':'')+'<button type="button" class="btn'+(can?'':' primary')+'" data-act="bkDownload" data-k="'+kind+'">下載</button></div><div class="xs muted">匯出後請確認檔案真的存到你找得到的地方（例如 iCloud Drive）。</div></div>';
+}
+async function busy(el,label,fn){const t=el.textContent;el.disabled=true;el.textContent=label;try{return await fn();}finally{el.disabled=false;el.textContent=t;}}
+ACT.bkZip=async el=>{
+  const box=$('#bk-zip');box.innerHTML='<div class="prog"><i id="bk-bar"></i></div>';
+  try{await busy(el,'打包中…',async()=>{
+      let password=null;
+      if($('#bk-encrypt').checked){
+        backupCrypto();
+        password=await askBackupPassword(true);
+        if(password===null){box.replaceChildren();return;}
+      }
+      const result=await buildZip((i,n)=>{const b=$('#bk-bar');if(b)b.style.width=Math.round(i/n*100)+'%';});
+      if(password!==null){
+        result.blob=await encryptBackup(result.blob,password);
+        result.name=result.name.replace(/\.zip$/,'.yanbk');
+      }
+      LAST.zip=result;
+    });
+    if(!box.childNodes.length)return;
+    const r=LAST.zip;
+    if(r.ok)box.innerHTML=resCard('zip',r,r.counts.live+' 篇・'+r.counts.media+' 張圖・'+r.files+' 個檔案（逐檔 CRC32 驗證通過，資料及網站本體完整）');
+    else box.innerHTML='<div class="note warn" style="flex-direction:column;align-items:stretch"><div><b>這份備份不完整，不算完整備份。</b></div><ul class="small" style="margin:6px 0 0 18px">'+r.problems.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="xs muted" style="margin-top:6px">下載後不會更新「上次備份」時間，也不會清除備份提醒。</div></div>'+resCard('zip',r,'不完整・'+r.files+' 個檔案');
+  }catch(err){console.error(err);box.innerHTML='<div class="note warn">打包失敗：'+esc(err&&err.message||err)+'</div>';}
+};
+ACT.bkJson=async el=>{
+  const box=$('#bk-json'),withImg=$('#bk-img').checked;
+  try{await busy(el,'產生中…',async()=>{LAST.json=await buildJson(withImg);});
+    const r=LAST.json;box.innerHTML=resCard('json',r,r.counts.live+' 篇'+(withImg?'・含 '+r.counts.media+' 張圖':'・不含圖片'));
+  }catch(err){console.error(err);box.innerHTML='<div class="note warn">失敗：'+esc(err&&err.message||err)+'</div>';}
+};
+ACT.bkText=el=>{
+  const scope=$('#bk-scope').value,r=buildTextExport(scope,el.dataset.f);
+  if(!r.count){toast('這個範圍沒有內容');return;}
+  LAST.text=r;$('#bk-text').innerHTML=resCard('text',r,r.count+' 篇');
+};
+async function bkDo(el,how){
+  const r=LAST[el.dataset.k];if(!r)return;
+  const res=how==='share'?await deliverFile(r.blob,r.name):(downloadBlob(r.blob,r.name),'download');
+  if(res==='cancel')return;
+  if(el.dataset.k==='zip'&&r.ok||(el.dataset.k==='json'&&r.full)){markBackedUp();toast('已匯出。請確認檔案存放位置');}else if(el.dataset.k==='zip')toast('已匯出，但這份備份不完整');else toast('已匯出');
+}
+ACT.bkDeliver=el=>bkDo(el,'share');
+ACT.bkDownload=el=>bkDo(el,'dl');
+function detachedParentsHtml(rows,done=false){
+  if(!rows.length)return '';
+  return '<details class="note warn" open><summary>'+ (done?'已解除':'將解除')+' '+rows.length+' 筆 v0.1.1 歷史版本的失效父項引用</summary><ul>'+
+    rows.map(({vid,entryId,title,parentId})=>'<li>'+esc(title||entryId)+'（條目 '+esc(entryId)+'，版本 '+esc(vid)+'）→ 已不存在的父項 '+esc(parentId)+'</li>').join('')+
+    '</ul><p>保留條目、歷史文字與圖片。</p></details>';
+}
+function repHtml(rep,mode,data,file){
+  const e=rep.entries,m=rep.media;
+  let h='<div class="note" style="flex-direction:column;align-items:stretch"><div><b style="word-break:break-all">'+esc(file.name)+'</b><span class="small muted">　'+bytes(file.size)+'</span></div>'
+    +'<div class="small">匯出時間：'+esc(fmtDT(data.exportedAt))+'・版本 '+esc(data.appVersion||'?')+'</div><div class="small">'
+    +(mode==='replace'?'<b>取代模式</b>：會先清空目前全部內容，再匯入 '+(e.add+e.upd)+' 篇。'+(e.skip?' 刪除標記會略過 '+e.skip+' 篇。':''):'<b>合併模式</b>：新增 '+e.add+' 篇、更新 '+e.upd+' 篇、略過 '+e.skip+' 篇。'+(e.removed?' 套用刪除標記將移除 '+e.removed+' 篇本機條目。':''))
+    +'<br>圖片：新增 '+m.add+' 張'+(m.have?'、已有 '+m.have+' 張':'')+(m.missing?'、<b>缺檔 '+m.missing+' 張</b>'+(data.mediaIncluded===false?'（這份 JSON 不含圖片）':''):'')+'；歷史版本 +'+rep.versions.add+(e.bad?'；無法讀取 '+e.bad+' 筆':'')+'</div></div>';
+  const issues=verifiedBackups.get(data)?.shellIssues;
+  const shell=issues?.length?'<div class="note warn">資料驗證已通過。網站本體不完整，仍可匯入資料：'+esc(issues.join('；'))+'</div>':'';
+  return h+shell+detachedParentsHtml(rep.detachedParents);
+}
+const restoreMode=()=>$('input[name=rs-mode]:checked')?.value||'merge';
+ACT.rsCheck=()=>rsCheck();
+async function rsCheck(){
+  const info=$('#rs-info'),pending=PEND;if(!pending)return;
+  const preview={file:pending.file,data:pending.data,mode:restoreMode(),report:null};
+  pending.preview=preview;
+  const active=()=>info.isConnected&&PEND===pending&&pending.preview===preview&&restoreMode()===preview.mode;
+  info.textContent='正在預檢…';
+  try{
+    const rep=await importBackup(preview.data,{mode:preview.mode,dry:true});
+    if(!active())return;
+    preview.report=rep;
+    info.innerHTML=repHtml(rep,preview.mode,preview.data,preview.file)+'<div class="row-b" style="margin-top:10px"><button type="button" class="btn primary" data-act="rsGo">開始匯入</button></div><div class="xs muted" style="margin-top:8px">上面只是檢查結果，在按「開始匯入」之前不會改動任何資料。</div>';
+  }catch(error){if(active())info.innerHTML='<div class="note warn">'+esc(error.message)+'</div>';}
+}
+ACT.rsGo=async el=>{
+  const pending=PEND,preview=pending?.preview,info=$('#rs-info');
+  const active=()=>storageReady&&info?.isConnected&&PEND===pending&&pending.preview===preview&&
+    pending.file===preview.file&&pending.data===preview.data&&restoreMode()===preview.mode;
+  if(!preview?.report||!active()||el.disabled||restoreBusy)return;
+  el.disabled=true;
+  const controls=$$('#rs-file,input[name=rs-mode],#rs-snapshot');
+  try{
+    if(preview.mode==='replace'){
+      const ok=await confirmDlg({title:'取代全部內容？',msg:'預檢時，這個瀏覽器有 '+preview.report.localCount+' 篇內容（含回收桶）。取代會以備份內容替換現行資料。',ok:'清空並匯入',danger:true,typeWord:'取代'});
+      if(!ok||!active())return;
+    }
+    if(!active()||restoreBusy)return;
+    controls.forEach(control=>control.disabled=true);
+    info.innerHTML='<div class="prog"><i id="rs-bar"></i></div><div class="muted small" style="margin-top:8px">匯入中，請不要關閉頁面…</div>';
+    const rep=await importBackup(preview.data,{mode:preview.mode,confirmedRevision:preview.report.revision,
+      onProg:(i,n)=>{const b=$('#rs-bar');if(b)b.style.width=Math.round(i/n*100)+'%';}});
+    const e=rep.entries;info.innerHTML='<div class="note"><span>匯入完成：新增 '+e.add+' 篇、更新 '+e.upd+' 篇、略過 '+e.skip+' 篇'+(e.removed?'、套用永久刪除 '+e.removed+' 篇':'')+'；圖片 +'+rep.media.add+(rep.media.missing?'（缺檔 '+rep.media.missing+'）':'')+'。</span><a class="btn sm primary" href="#/">回檔案室</a></div>'+detachedParentsHtml(rep.detachedParents,true);
+    const s=$('#bk-status');if(s){s.innerHTML=bkStatusHtml();fillUsage();}if(PEND===pending)PEND=null;updateSnapshotButton();toast('匯入完成');updateNav('backup');
+  }catch(error){
+    if(!active())return;
+    pending.preview=null;
+    info.innerHTML='<div class="note warn">匯入失敗：'+esc(writeError(error))+'</div><button type="button" class="btn sm" data-act="rsCheck">重新預檢</button>';
+  }finally{el.disabled=false;controls.forEach(control=>control.disabled=false);}
+};
+async function updateSnapshotButton(){
+  const button=$('#rs-snapshot');if(!button)return;
+  const snapshot=await DB.get('meta',SNAPSHOT_KEY);
+  if(snapshot){
+    button.hidden=false;
+    button.textContent='回復安全快照（'+fmtDT(snapshot.val.at)+'）';
+  }else button.hidden=true;
+}
+ACT.rsSnapshot=async()=>{
+  const ok=await confirmDlg({title:'回復安全快照？',msg:'將目前內容換回快照中的資料，保留永久刪除標記，並以目前內容建立一份新的快照。',ok:'回復快照',danger:true,typeWord:'回復'});
+  if(!ok)return;
+  try{await recoverSnapshot();toast('已回復安全快照');route();}
+  catch(error){toast('回復失敗：'+writeError(error),5000);}
+};
+async function fillUsage(){
+  const el=$('#bk-usage')||$('#st-usage');if(!el)return;
+  try{const est=await navigator.storage.estimate();el.textContent=bytes(est.usage)+' / 上限約 '+bytes(est.quota);}catch(e){el.textContent=S.mem?'未保存（記憶體模式）':'此瀏覽器未提供';}
+  const el2=$('#st-usage');if(el2&&el2!==el){try{const est=await navigator.storage.estimate();el2.textContent=bytes(est.usage)+' / 上限約 '+bytes(est.quota);}catch(e){el2.textContent='此瀏覽器未提供';}}
+}
+function viewBackup(){
+  const scopeOpts='<option value="all">全部內容</option>'+MOD_ORDER.map(t=>'<option value="'+t+'">'+MODULES[t].label+'</option>').join('');
+  let h=subTabs('backup');
+  h+='<section class="card"><div class="eyebrow">STATUS</div><h2>備份狀態</h2><div id="bk-status" style="margin-top:10px">'+bkStatusHtml()+'</div></section>';
+  h+='<section class="card"><div class="eyebrow">FULL BACKUP</div><h2>完整備份（.zip）</h2><p class="muted small" style="margin:6px 0 12px">包含全部資料、圖片原檔、歷史版本、每篇的 Markdown 文字檔，以及網頁本體。換設備、網頁壞掉都靠它還原。</p><label class="chk"><input type="checkbox" id="bk-encrypt">使用密碼加密（.yanbk）</label><button type="button" class="btn primary" data-act="bkZip">準備備份檔</button><div id="bk-zip"></div></section>';
+  h+='<section class="card"><div class="eyebrow">EXPORT</div><h2>其他匯出</h2><p class="muted small" style="margin:6px 0 12px">JSON 適合程式處理；Markdown／TXT 適合貼到任何平台。</p>'
+    +'<label class="chk"><input type="checkbox" id="bk-img">JSON 連圖片一起放進去（base64，檔案會很大）</label><button type="button" class="btn" data-act="bkJson">匯出 JSON</button><div id="bk-json"></div><hr class="sep">'
+    +'<label class="f"><span>文字匯出範圍</span><select class="sel" id="bk-scope">'+scopeOpts+'</select></label><div class="row-b"><button type="button" class="btn" data-act="bkText" data-f="md">匯出 Markdown</button><button type="button" class="btn" data-act="bkText" data-f="txt">匯出 TXT</button></div><div id="bk-text"></div></section>';
+  h+='<section class="card"><div class="eyebrow">RESTORE</div><h2>還原／匯入</h2><p class="muted small" style="margin:6px 0 12px">選擇 .zip、.yanbk、.json 或起始資料，先檢查再匯入。匯入會保留一份本機快照。</p>'
+    +'<label class="btn" style="width:100%">選擇檔案<input type="file" id="rs-file" accept=".zip,.json,.yanbk,application/zip,application/json" hidden></label>'
+    +'<div style="margin:12px 0"><label class="chk"><input type="radio" name="rs-mode" value="merge" checked>合併（保留較新版本，套用永久刪除標記）</label><label class="chk"><input type="radio" name="rs-mode" value="replace">取代全部（先清空再還原）</label></div><div id="rs-info"></div><button type="button" class="btn sm" id="rs-snapshot" data-act="rsSnapshot" hidden></button></section>';
+  return{title:'備份與還原',eyebrow:'BACKUP',nav:'backup',html:h,after(){
+    fillUsage();PEND=null;updateSnapshotButton().catch(()=>{});
+    const input=$('#rs-file'),info=$('#rs-info');
+    input.addEventListener('change',async ()=>{
+      const file=input.files[0];if(!file)return;
+      input.value='';
+      if(restoreBusy)return;
+      const selection=++restoreSelection;
+      const active=()=>selection===restoreSelection&&info.isConnected;
+      PEND=null;
+      info.innerHTML='<div class="muted small">讀取並檢查中…</div>';
+      try{
+        let password;
+        if(await isEncrypted(file)){
+          if(!active())return;
+          password=await askBackupPassword(false);
+          if(!active())return;
+          if(password===null){info.textContent='已取消解鎖，原有資料未變更。';return;}
+        }
+        const data=await parseBackup(file,password);
+        if(!active())return;
+        PEND={file,data};
+        await rsCheck();
+      }catch(err){
+        if(active())info.innerHTML='<div class="note warn">'+esc(err&&err.message||err)+'</div>';
+      }
+    });
+    $$('input[name=rs-mode]').forEach(r=>r.addEventListener('change',rsCheck));
+  }};
+}
+
+/* ===================== 設定 ===================== */
+function viewSettings(){
+  const st=S.settings,trash=[...S.byId.values()].filter(e=>e.deleted).length;
+  let h='<section class="card"><div class="eyebrow">STORAGE</div><h2>儲存狀態</h2><dl class="kv" style="margin-top:10px"><dt>內容</dt><dd>'+live().length+' 篇・'+S.media.size+' 張圖片</dd><dt>瀏覽器儲存用量</dt><dd id="st-usage">計算中…</dd><dt>持久儲存</dt><dd id="st-persist">'+(S.mem?'未啟用（記憶體模式）':st.persisted===true?'已取得':st.persisted===false?'瀏覽器未允許':'尚未申請')+'</dd><dt>已加入主畫面</dt><dd>'+(isStandalone()?'是':'否')+'</dd></dl>'
+    +'<div class="row-b" style="margin-top:12px"><button type="button" class="btn sm" data-act="persist">申請持久儲存</button><a class="btn sm" href="#/backup">去備份</a></div>'
+    +(isIOS()&&!isStandalone()?'<p class="small muted" style="margin:12px 0 0">iPhone：Safari「分享 → 加入主畫面」後再從主畫面圖示開啟，系統比較不會自動清掉這個網頁的本機資料。即使如此，仍請定期匯出備份。</p>':'')+'</section>';
+  h+='<section class="card"><div class="eyebrow">DISPLAY</div><h2>顯示與圖片</h2>'
+    +'<label class="f" style="margin-top:10px"><span>閱讀字級（文學館、日記）</span><select class="sel" id="set-font">'+[[.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'超大']].map(([v,l])=>'<option value="'+v+'"'+(Math.abs((st.fontScale||1)-v)<.01?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
+    +'<label class="f"><span>新上傳圖片的處理</span><select class="sel" id="set-img">'+[['balanced','平衡：超過 2.5MB 或 3200px 才縮小（預設）'],['original','保留原檔：不壓縮，最占空間'],['small','省空間：最長邊 1800px']].map(([v,l])=>'<option value="'+v+'"'+(st.imgMode===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label></section>';
+  h+='<section class="card"><div class="eyebrow">TEMPLATES</div><h2>召回說明文字</h2><p class="muted small" style="margin:6px 0 10px">「召回」輸出時，加在內容前後的說明。可以改成你習慣的口吻。可用 {{date}}、{{count}}、{{chars}}。</p>'
+    +Object.keys(MODE_INFO).map(k=>'<details style="margin-bottom:8px"><summary style="min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--ink2)">'+MODE_INFO[k].label+'</summary><label class="f"><span>開頭</span><textarea class="txa" rows="6" data-tpl="'+k+'.head">'+esc(st.templates[k].head)+'</textarea></label><label class="f"><span>結尾</span><textarea class="txa" rows="3" style="min-height:70px" data-tpl="'+k+'.foot">'+esc(st.templates[k].foot)+'</textarea></label><button type="button" class="btn sm" data-act="tplReset" data-m="'+k+'">還原預設</button></details>').join('')+'</section>';
+  h+='<section class="card"><div class="eyebrow">MAINTENANCE</div><h2>資料維護</h2><div class="list" style="margin-top:10px"><a class="it" href="#/trash"><div class="t">回收桶</div><div class="m"><span>'+trash+' 篇</span></div></a></div><div class="row-b" style="margin-top:12px"><button type="button" class="btn sm" data-act="gc">清理未使用的圖片</button></div></section>';
+  h+='<section class="card"><div class="eyebrow">ABOUT</div><h2>關於</h2><dl class="kv" style="margin-top:10px"><dt>版本</dt><dd>'+APP_VERSION+' 候選版 review.3（資料格式 '+SCHEMA+'）</dd><dt>隱私</dt><dd>內容只存在你的裝置</dd></dl><p class="small muted" style="margin:12px 0 0">這個網頁不含任何個人資料，也沒有任何 API Key。它的安全政策只允許連到自己的網站，不會把內容傳到其他地方。</p></section>';
+  h+='<section class="card" style="border-color:#5a2633"><div class="eyebrow">DANGER</div><h2>清除本機資料</h2><p class="muted small" style="margin:6px 0 12px">換設備前，或想徹底重來時使用。會刪除這個瀏覽器裡的全部內容，無法復原——請先確認已匯出備份。</p><button type="button" class="btn danger" data-act="wipe">清除這個瀏覽器的全部資料…</button></section>';
+  return{title:'設定',eyebrow:'SETTINGS',nav:'settings',html:h,after(){fillUsage();}};
+}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='set-font'){S.settings.fontScale=+t.value;saveSettings();toast('已更新字級');}
+  else if(t.id==='set-img'){S.settings.imgMode=t.value;saveSettings();toast('已更新');}
+  else if(t.dataset&&t.dataset.tpl){const[k,p]=t.dataset.tpl.split('.');S.settings.templates[k][p]=t.value;saveSettings();toast('已儲存說明文字');}
+});
+ACT.persist=async()=>{
+  if(!(navigator.storage&&navigator.storage.persist)){toast('這個瀏覽器不支援');return;}
+  const ok=await navigator.storage.persist();S.settings.persisted=!!ok;S.settings.persistAsked=true;saveSettings();
+  const el=$('#st-persist');if(el)el.textContent=ok?'已取得':'瀏覽器未允許';toast(ok?'已取得持久儲存':'瀏覽器沒有允許（加入主畫面通常有幫助）');
+};
+ACT.tplReset=el=>{const k=el.dataset.m;S.settings.templates[k]=clone(DEFAULT_TEMPLATES[k]);saveSettings();toast('已還原預設');route();};
+ACT.gc=async()=>{const r=await gcMedia();toast(r.n?'已清理 '+r.n+' 張，釋出 '+bytes(r.freed):'沒有未使用的圖片');};
+ACT.wipe=async()=>{
+  const ok=await confirmDlg({title:'清除全部本機資料？',msg:'這個瀏覽器裡的所有內容、圖片、歷史版本與設定都會被刪除。<b>無法復原。</b>',ok:'全部清除',danger:true,typeWord:'清除'});
+  if(!ok)return;
+  try{await DB.atomic(Object.keys(KEYP),{});}
+  catch(error){toast('清除失敗：'+writeError(error),5000);return;}
+  S.byId=new Map();S.media=new Map();S.settings=mergeSettings(null);settingsBase=settingsSignature();revokeUrls();toast('已清除');go('#/');
+};
+
+/* ===================== 啟動 ===================== */
+async function startStorage(){
+  if(starting||storageReady)return;
+  starting=true;storageError='';route();
+  let connection;
+  try{
+    const factory=window.indexedDB;
+    if(factory)connection=await openDB(factory);
+    if(connection){
+      idb=connection;
+      const invalidate=()=>{
+        if(idb===connection)storageFailure(new Error('本機資料庫連線已關閉或版本已變更。'));
+      };
+      connection.addEventListener('versionchange',invalidate);
+      connection.addEventListener('close',invalidate);
+    }
+    await loadAll(connection);
+    if(connection&&idb!==connection)throw new Error('讀取期間本機資料庫連線已失效。');
+    S.mem=!factory;storageReady=true;
+    buildNav();route();
+  }catch(error){storageFailure(error);}
+  finally{starting=false;}
+}
+ACT.retryStorage=startStorage;
+function boot(){
+  window.addEventListener('hashchange',route);
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  window.addEventListener('unhandledrejection',ev=>console.error('未處理的錯誤',ev.reason));
+  const flush=()=>{if(storageReady){saveSettings.flush();saveDraft.flush();}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+  window.addEventListener('pagehide',flush);
+  startStorage();
+}
+boot();
+
+})();</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+name: Deploy Review.3 candidate to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: yan-star-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify and stage the approved Review.3 files
+        shell: bash
+        run: |
+          # Source: ae2a447a76d46a343833190b6a607cbb021f983e
+          sha256sum --check --strict <<'SHA256'
+          71a4e23d29ab2c0f9bc6ebd349f8b67fc6e82ec570085689c4b9194d2271e3d3  index.html
+          b846ac32925cdec5a5227e37d536528075fe50738079c6f566d1e1d5a404a838  sw.js
+          173b36c05be97ba981034acb60268d123014d9f24023278f8223493d7393ce7f  manifest.webmanifest
+          97cdff020c16e3d7a6b21ccff08279cb16f6d36f3bcc020b9caf01eab566ba6a  apple-touch-icon.png
+          3f7ae8a29b179c3abbab3a54bbead6feda714920ab7190961e3a7ee15864d1c4  icon-192.png
+          c8a4e6594dfcdae3e701d2f5ea282d64c4015054d3696a90f8f3267e24d8c410  icon-512.png
+          715515a82a880217e731bc482825dc739706a078a064eb4a1041e61009db3d55  README.txt
+          SHA256
+          install -d _site
+          install -m 0644 index.html sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png README.txt _site/
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: _site
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
