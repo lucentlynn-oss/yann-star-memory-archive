@@ -1,6 +1,6 @@
 /* Only the application shell is cached. IndexedDB and backup files are untouched. */
 const PREFIX = 'yan-star-shell-';
-const VERSION = PREFIX + '0.1.2-review.3';
+const VERSION = PREFIX + '0.1.2-review.4';
 const SHELL = ['./', './index.html', './sw.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const urls = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
 const home = new URL('./index.html', self.registration.scope).href;

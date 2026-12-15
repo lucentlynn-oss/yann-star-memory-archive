@@ -609,7 +609,8 @@ const urlCache=new Map();
 async function mediaUrl(id,kind='full'){
   const k=kind+':'+id;if(urlCache.has(k))return urlCache.get(k);
   const rec=await DB.get('blobs',id);if(!rec)return '';
-  const b=kind==='thumb'?(rec.thumb||rec.blob):rec.blob;const u=URL.createObjectURL(b);urlCache.set(k,u);return u;
+  const useThumb=kind==='thumb'&&rec.blob.type!=='image/gif'&&rec.thumb;
+  const u=URL.createObjectURL(useThumb?rec.thumb:rec.blob);urlCache.set(k,u);return u;
 }
 function revokeUrls(){for(const u of urlCache.values())URL.revokeObjectURL(u);urlCache.clear();}
 function hydrateMedia(root=document){
@@ -624,6 +625,9 @@ async function loadBitmap(file){
     try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){}
     try{return await createImageBitmap(file);}catch(e){}
   }
+  return loadImageElement(file);
+}
+function loadImageElement(file){
   return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('無法讀取圖片'));};im.src=u;});
 }
 const bmpSize=b=>({w:b.width||b.naturalWidth,h:b.height||b.naturalHeight});
@@ -635,6 +639,13 @@ function drawScaled(bmp,maxEdge,q){
   return new Promise((res,rej)=>c.toBlob(b=>b?res({blob:b,w:cw,h:ch}):rej(new Error('圖片處理失敗')),'image/jpeg',q));
 }
 async function processImage(file,mode){
+  const signature=await file.slice(0,6).text();
+  if(signature==='GIF87a'||signature==='GIF89a'){
+    // Keep the entire animation and let <img> scale it for the gallery.
+    const blob=file.slice(0,file.size,'image/gif');
+    const{w,h}=bmpSize(await loadImageElement(blob));
+    return{blob,mime:blob.type,w,h,thumb:null};
+  }
   const bmp=await loadBitmap(file);const{w,h}=bmpSize(bmp);
   const maxEdge=mode==='small'?1800:3200,q=mode==='small'?.82:.88;
   const keep=mode==='original'||(mode==='balanced'&&file.size<=2.5*1048576&&Math.max(w,h)<=maxEdge);
@@ -643,7 +654,13 @@ async function processImage(file,mode){
   const t=await drawScaled(bmp,480,.8);if(bmp.close)bmp.close();
   return{blob,mime,w:W,h:H,thumb:t.blob};
 }
-async function makeThumb(blob){const bmp=await loadBitmap(blob);const t=await drawScaled(bmp,480,.8);if(bmp.close)bmp.close();return t.blob;}
+async function makeThumb(blob){
+  if(blob.type==='image/gif'){
+    await loadImageElement(blob);
+    return null;
+  }
+  const bmp=await loadBitmap(blob);const t=await drawScaled(bmp,480,.8);if(bmp.close)bmp.close();return t.blob;
+}
 async function addMediaFromFile(file){
   const r=await processImage(file,S.settings.imgMode);
   const id=uid('m');
@@ -2292,7 +2309,7 @@ function viewSettings(){
   h+='<section class="card"><div class="eyebrow">TEMPLATES</div><h2>召回說明文字</h2><p class="muted small" style="margin:6px 0 10px">「召回」輸出時，加在內容前後的說明。可以改成你習慣的口吻。可用 {{date}}、{{count}}、{{chars}}。</p>'
     +Object.keys(MODE_INFO).map(k=>'<details style="margin-bottom:8px"><summary style="min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--ink2)">'+MODE_INFO[k].label+'</summary><label class="f"><span>開頭</span><textarea class="txa" rows="6" data-tpl="'+k+'.head">'+esc(st.templates[k].head)+'</textarea></label><label class="f"><span>結尾</span><textarea class="txa" rows="3" style="min-height:70px" data-tpl="'+k+'.foot">'+esc(st.templates[k].foot)+'</textarea></label><button type="button" class="btn sm" data-act="tplReset" data-m="'+k+'">還原預設</button></details>').join('')+'</section>';
   h+='<section class="card"><div class="eyebrow">MAINTENANCE</div><h2>資料維護</h2><div class="list" style="margin-top:10px"><a class="it" href="#/trash"><div class="t">回收桶</div><div class="m"><span>'+trash+' 篇</span></div></a></div><div class="row-b" style="margin-top:12px"><button type="button" class="btn sm" data-act="gc">清理未使用的圖片</button></div></section>';
-  h+='<section class="card"><div class="eyebrow">ABOUT</div><h2>關於</h2><dl class="kv" style="margin-top:10px"><dt>版本</dt><dd>'+APP_VERSION+' 候選版 review.3（資料格式 '+SCHEMA+'）</dd><dt>隱私</dt><dd>內容只存在你的裝置</dd></dl><p class="small muted" style="margin:12px 0 0">這個網頁不含任何個人資料，也沒有任何 API Key。它的安全政策只允許連到自己的網站，不會把內容傳到其他地方。</p></section>';
+  h+='<section class="card"><div class="eyebrow">ABOUT</div><h2>關於</h2><dl class="kv" style="margin-top:10px"><dt>版本</dt><dd>'+APP_VERSION+' 候選版 review.4（資料格式 '+SCHEMA+'）</dd><dt>隱私</dt><dd>內容只存在你的裝置</dd></dl><p class="small muted" style="margin:12px 0 0">這個網頁不含任何個人資料，也沒有任何 API Key。它的安全政策只允許連到自己的網站，不會把內容傳到其他地方。</p></section>';
   h+='<section class="card" style="border-color:#5a2633"><div class="eyebrow">DANGER</div><h2>清除本機資料</h2><p class="muted small" style="margin:6px 0 12px">換設備前，或想徹底重來時使用。會刪除這個瀏覽器裡的全部內容，無法復原——請先確認已匯出備份。</p><button type="button" class="btn danger" data-act="wipe">清除這個瀏覽器的全部資料…</button></section>';
   return{title:'設定',eyebrow:'SETTINGS',nav:'settings',html:h,after(){fillUsage();}};
 }
