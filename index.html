@@ -2,6 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<meta name="yan-build" content="0.1.2-review.5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0a0e">
 <meta name="color-scheme" content="dark">
@@ -27,9 +28,9 @@
 html{-webkit-text-size-adjust:100%;color-scheme:dark;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);min-height:100vh;min-height:100dvh;overflow-x:hidden;touch-action:manipulation}
 body.noscroll{overflow:hidden}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(900px 520px at 12% -12%,rgba(60,47,88,.30),transparent 62%),radial-gradient(700px 480px at 100% 0%,rgba(125,42,64,.10),transparent 60%)}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.045;
+body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none;z-index:0;opacity:.045;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 a{color:inherit}
 h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:.06em;margin:0}
@@ -215,7 +216,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:18px 0}
 .vi .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 
 /* ---------- 浮層 ---------- */
-.ov{position:fixed;inset:0;z-index:100;background:rgba(5,4,8,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s ease both}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:100;background:rgba(5,4,8,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s ease both}
 .dlg{width:100%;max-width:520px;max-height:88vh;max-height:88dvh;overflow:auto;background:#17141c;border:1px solid var(--line2);border-radius:16px 16px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:rise .18s ease both}
 @keyframes rise{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
 .dlg h3{font-size:19px;margin-bottom:10px}
@@ -226,7 +227,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:18px 0}
 .dlg .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:46vh;overflow:auto;margin:10px 0}
 .dlg .mg button{padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:1/1;background:var(--panel2);cursor:pointer}
 .dlg .mg img{width:100%;height:100%;object-fit:cover;display:block}
-.lb{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center}
+.lb{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:120;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center}
 .lb img{max-width:100%;max-height:100%;object-fit:contain}
 .lb .x{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px}
 .lb .nv{position:absolute;top:50%;transform:translateY(-50%)}
@@ -1408,6 +1409,92 @@ async function recoverSnapshot(){
 /* ---- js3-views.js ---- */
 /* ===================== 路由與外殼 ===================== */
 const ACT={};
+// Read block boundaries, never count marker bytes inside compressed data.
+function gifFrames(a){
+  let p=13,frames=0;
+  const skip=n=>{p+=n;if(p>a.length)throw Error('truncated');};
+  const colors=v=>{if(v&128)skip(6<<(v&7));};
+  const blocks=()=>{while(p<a.length){const n=a[p++];if(!n)return;skip(n);}throw Error('end');};
+  colors(a[10]);
+  while(p<a.length){
+    const mark=a[p++];
+    if(mark===59&&frames)return frames;
+    if(mark===33){skip(1);blocks();continue;}
+    if(mark!==44)break;
+    skip(9);colors(a[p-1]);skip(1);blocks();frames++;
+  }
+  throw Error('invalid');
+}
+async function inspectPhoto(blob){
+  const a=new Uint8Array(await blob.slice(0,16).arrayBuffer());
+  const sig=String.fromCharCode(...a);
+  let format='未知',frames=null;
+  if(/^GIF8[79]a/.test(sig)){
+    format='GIF';
+    if(blob.size<=32*1024*1024){
+      try{frames=gifFrames(new Uint8Array(await blob.arrayBuffer()));}catch{frames=0;}
+    }
+  }else if(a[0]===255&&a[1]===216&&a[2]===255)format='JPEG';
+  else if(sig.startsWith('\x89PNG\r\n\x1a\n'))format='PNG';
+  else if(sig.startsWith('RIFF')&&sig.slice(8,12)==='WEBP')format='WebP';
+  return {format,frames,size:blob.size};
+}
+const buildLabel=()=>document.querySelector('meta[name="yan-build"]').content;
+function photoReport({format,frames,size}){
+  return ['硯星 '+buildLabel(),'儲存格式　'+format,'檔案大小　'+size+' bytes',
+    ...(format==='GIF'?['GIF 幀數　'+(frames===null?'超過 32 MiB，略過計數':frames||'資料不完整或格式異常')]:[]),
+    frames>1?'檔案包含多幀。實際播放請看預覽。':frames===1?'單幀 GIF，沒有動畫。':
+    format==='JPEG'?'目前存的是靜態 JPEG。若原檔會動，請從編輯更換為原始 GIF。':'無法確認動畫。'].join('\n');
+}
+async function selectedPhoto(el){
+  const id=el.dataset.id;
+  try{
+    const rec=await DB.get('blobs',id);
+    if(!rec||!rec.blob)throw Error();
+    if(el.isConnected&&el.dataset.id===id)return rec.blob;
+  }catch{toast('無法讀取這張圖片，未變更資料');}
+}
+ACT.inspectPhoto=async el=>{
+  const blob=await selectedPhoto(el);if(!blob)return;
+  let info;
+  try{info=await inspectPhoto(blob);}catch{toast('無法檢查影像');return;}
+  if(!el.isConnected)return;
+  const report=photoReport(info);
+  const m=modal({title:'影像診斷',html:'<div class="note" style="white-space:pre-wrap">'+esc(report)+'</div><p class="muted small">只會複製上方文字。照片、檔名和私人內容不會附上。</p><div class="bar"><button class="btn primary" data-report>複製報告</button></div>',buttons:[{label:'關閉'}]});
+  $('[data-report]',m.el).onclick=()=>doCopy(report,'診斷報告');
+};
+ACT.sharePhoto=async el=>{
+  const blob=await selectedPhoto(el);if(!blob)return;
+  const ext=extOf(blob.type);
+  if(ext==='bin'){toast('此格式暫不支援單張分享');return;}
+  const file=new File([blob],'yan-star.'+ext,{type:blob.type});
+  const payload={files:[file]};
+  const share=!!(navigator.share&&navigator.canShare&&navigator.canShare(payload));
+  const url=URL.createObjectURL(file);
+  const m=modal({title:'只分享這張',html:'<img style="display:block;max-width:100%;max-height:40vh;margin:auto" alt="單張預覽"><p class="small">只包含這張圖片。原檔可能保留拍攝位置等資訊。'+(share?'請在系統選單選擇對象。':'此瀏覽器不支援直接分享，可先下載圖片。')+'</p><div class="bar"><a class="btn" download="'+file.name+'">下載單張</a>'+(share?'<button class="btn primary" data-send>開啟分享選單</button>':'')+'</div>',buttons:[{label:'關閉'}]});
+  $('img',m.el).src=url;$('a',m.el).href=url;
+  m.done.then(()=>URL.revokeObjectURL(url));
+  if(share)$('[data-send]',m.el).onclick=async()=>{
+    try{await navigator.share(payload);}catch(e){if(e.name!=='AbortError')toast('無法分享，可先下載單張');}
+  };
+};
+ACT.checkBuild=async el=>{
+  const msg=$('#build-result');if(!msg)return;
+  if(!/^https?:$/.test(location.protocol)){msg.textContent='離線檔案無法比對線上版本。';return;}
+  el.disabled=true;msg.textContent='正在比對同一網站的版本…';
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+  try{
+    const r=await fetch('./index.html?yan-check='+Date.now(),{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctrl.signal});
+    if(!r.ok)throw Error();
+    const html=await r.text();
+    const remote=(html.match(/<meta name="yan-build" content="([0-9.]+-review\.\d+)">/)||[])[1];
+    if(!remote)throw Error();
+    msg.textContent=remote===buildLabel()?'線上與本機相同，均為 '+remote+'。':'線上為 '+remote+'。請先儲存編輯，關閉所有硯星分頁與主畫面程式，再重新打開。請勿清除網站資料。';
+    if(remote!==buildLabel()&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  }catch{msg.textContent='暫時無法確認線上版本，請連線後重試。';}
+  finally{clearTimeout(timer);el.disabled=false;}
+};
+
 const go=h=>{if(location.hash===h)route();else location.hash=h;};
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
@@ -1447,7 +1534,7 @@ function show(v){
 function route(){
   revokeUrls();closeModals();$$('.lb').forEach(x=>x.remove());
   if(!storageReady){
-    $('#side').replaceChildren();$('#tabbar').replaceChildren();
+    $('#side').textContent='';$('#tabbar').textContent='';
     show({title:storageError?'本機資料無法確認':'正在讀取本機資料',html:storageError?
       '<section class="card" role="alert"><p>'+esc(storageError)+'</p><p>寫入、匯入及清除已暫停。請關閉同站其他分頁和主畫面 App、確認瀏覽器允許此網站使用儲存空間，再重試。請保留既有網站資料。</p><button type="button" class="btn primary" data-act="retryStorage">重試</button></section>':
       '<p class="muted" role="status">請稍候…</p>'});
@@ -1614,6 +1701,7 @@ function viewEntry(id){
   if(e.type==='persona')h+='<div class="eyebrow-s">'+esc(e.subject||'未指定人物')+(e.version?'　<span class="badge">'+esc(e.version)+'</span>':'')+'</div>';
   if(e.type==='lit'&&e.cover)h+='<img class="cover" data-media="'+e.cover+'" alt="">';
   if(e.type==='image'&&e.mediaId)h+='<img class="hero-img" data-media="'+e.mediaId+'" data-act="lightbox" data-id="'+e.id+'" alt="'+esc(e.title)+'">';
+  if(e.type==='image'&&e.mediaId)h+='<div class="bar"><button class="btn sm" data-act="inspectPhoto" data-id="'+esc(e.mediaId)+'">影像診斷</button><button class="btn sm" data-act="sharePhoto" data-id="'+esc(e.mediaId)+'">分享這張</button></div>';
   h+='<h1>'+esc(e.title||'未命名')+'</h1><div class="meta"><a class="badge" style="text-decoration:none" href="#/m/'+e.type+'">'+M.short+'</a>'
     +(e.category?'<a style="text-decoration:none" href="#/m/'+e.type+'?cat='+encodeURIComponent(e.category)+'">'+esc(e.category)+'</a>':'')
     +(e.kind?'<span class="badge w">'+esc(e.kind)+'</span>':'')+(e.pinned?'<span class="badge w">核心</span>':'')
@@ -1843,8 +1931,10 @@ function viewEditor({id,type,q}){
     const ta=$('#f-body');autogrow(ta);refreshCover();refreshKind();refreshImg();
     const k=$('#f-kind');if(k)k.addEventListener('change',refreshKind);
     const ni=$('#f-newimg');if(ni)ni.addEventListener('change',async ev=>{
-      const file=ev.target.files[0];if(!file)return;const msg=$('#f-newimg-msg');msg.textContent='處理中…';
-      try{const m=await addMediaFromFile(file);ED.mediaId=m.id;ED.dirty=true;refreshImg();msg.textContent='已更換，記得按儲存';saveDraft();}catch(err){msg.textContent='失敗：'+(err&&err.message||err);}
+      const file=ev.target.files[0];if(!file)return;const msg=$('#f-newimg-msg'),editor=ED,save=$('[data-act="save"]');
+      editor.processing=true;ni.disabled=save.disabled=true;msg.textContent='處理中…';
+      try{const m=await addMediaFromFile(file);if(editor!==ED||!ni.isConnected)return;ED.mediaId=m.id;ED.dirty=true;refreshImg();msg.textContent='已更換，記得按儲存';saveDraft();}catch(err){msg.textContent='失敗：'+(err&&err.message||err);}
+      finally{editor.processing=false;ni.value='';ni.disabled=save.disabled=false;}
     });
     DB.get('meta','draft:'+ED.draftKey).then(r=>{
       const d=r&&r.val;if(!d||!ED||!$('#draftbar'))return;
@@ -1889,7 +1979,7 @@ ACT.cancelEdit=async()=>{
   go(ED&&ED.orig?back:(back==='#/m/'?'#/':back));
 };
 ACT.save=async()=>{
-  if(!ED)return;
+  if(!ED||ED.processing)return;
   const v=collectForm(),e=ED.orig?clone(ED.orig):newEntry(ED.type,{id:ED.id});
   e.body=v.body.replace(/\s+$/,'');e.tags=parseTags(v.tags);e.category=v.category.trim();e.date=v.date||'';e.title=v.title.trim();
   if(has('f-subject'))e.subject=v.subject.trim();if(has('f-version'))e.version=v.version.trim();
@@ -2146,7 +2236,7 @@ ACT.bkZip=async el=>{
       if($('#bk-encrypt').checked){
         backupCrypto();
         password=await askBackupPassword(true);
-        if(password===null){box.replaceChildren();return;}
+        if(password===null){box.textContent='';return;}
       }
       const result=await buildZip((i,n)=>{const b=$('#bk-bar');if(b)b.style.width=Math.round(i/n*100)+'%';});
       if(password!==null){
@@ -2309,7 +2399,8 @@ function viewSettings(){
   h+='<section class="card"><div class="eyebrow">TEMPLATES</div><h2>召回說明文字</h2><p class="muted small" style="margin:6px 0 10px">「召回」輸出時，加在內容前後的說明。可以改成你習慣的口吻。可用 {{date}}、{{count}}、{{chars}}。</p>'
     +Object.keys(MODE_INFO).map(k=>'<details style="margin-bottom:8px"><summary style="min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--ink2)">'+MODE_INFO[k].label+'</summary><label class="f"><span>開頭</span><textarea class="txa" rows="6" data-tpl="'+k+'.head">'+esc(st.templates[k].head)+'</textarea></label><label class="f"><span>結尾</span><textarea class="txa" rows="3" style="min-height:70px" data-tpl="'+k+'.foot">'+esc(st.templates[k].foot)+'</textarea></label><button type="button" class="btn sm" data-act="tplReset" data-m="'+k+'">還原預設</button></details>').join('')+'</section>';
   h+='<section class="card"><div class="eyebrow">MAINTENANCE</div><h2>資料維護</h2><div class="list" style="margin-top:10px"><a class="it" href="#/trash"><div class="t">回收桶</div><div class="m"><span>'+trash+' 篇</span></div></a></div><div class="row-b" style="margin-top:12px"><button type="button" class="btn sm" data-act="gc">清理未使用的圖片</button></div></section>';
-  h+='<section class="card"><div class="eyebrow">ABOUT</div><h2>關於</h2><dl class="kv" style="margin-top:10px"><dt>版本</dt><dd>'+APP_VERSION+' 候選版 review.4（資料格式 '+SCHEMA+'）</dd><dt>隱私</dt><dd>內容只存在你的裝置</dd></dl><p class="small muted" style="margin:12px 0 0">這個網頁不含任何個人資料，也沒有任何 API Key。它的安全政策只允許連到自己的網站，不會把內容傳到其他地方。</p></section>';
+  h+='<section class="card"><h2>版本檢查</h2><p>本機 '+esc(buildLabel())+'</p><button class="btn" data-act="checkBuild">檢查更新</button><p id="build-result" role="status" class="small muted">按下後只向本站查詢版本，不傳送檔案室內容。</p></section>';
+  h+='<section class="card"><div class="eyebrow">ABOUT</div><h2>關於</h2><dl class="kv" style="margin-top:10px"><dt>版本</dt><dd>'+APP_VERSION+' 候選版 review.5（資料格式 '+SCHEMA+'）</dd><dt>隱私</dt><dd>內容只存在你的裝置</dd></dl><p class="small muted" style="margin:12px 0 0">這個網頁不含任何個人資料，也沒有任何 API Key。它的安全政策只允許連到自己的網站，不會把內容傳到其他地方。</p></section>';
   h+='<section class="card" style="border-color:#5a2633"><div class="eyebrow">DANGER</div><h2>清除本機資料</h2><p class="muted small" style="margin:6px 0 12px">換設備前，或想徹底重來時使用。會刪除這個瀏覽器裡的全部內容，無法復原——請先確認已匯出備份。</p><button type="button" class="btn danger" data-act="wipe">清除這個瀏覽器的全部資料…</button></section>';
   return{title:'設定',eyebrow:'SETTINGS',nav:'settings',html:h,after(){fillUsage();}};
 }

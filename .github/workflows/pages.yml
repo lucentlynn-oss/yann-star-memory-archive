@@ -1,4 +1,4 @@
-name: Deploy Review.4 candidate to GitHub Pages
+name: Deploy Review.5 candidate to GitHub Pages
 
 on:
   workflow_dispatch:
@@ -19,18 +19,17 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Verify and stage the approved Review.4 files
+      - name: Verify and stage the approved Review.5 files
         shell: bash
         run: |
-          # Source: 7b984b9c4f3bdf9772d7853ff5edcd74be5c7484
           sha256sum --check --strict <<'SHA256'
-          fabf99560e7fe5a7c82c16f97ca23bc20364d93827df2a3009ebe9394db0a812  index.html
-          92a0a8237b8e711c2a64e829e2fe8102a5191f8c0a8fb8263e2814d08057fbdd  sw.js
+          76f989b89155f021f18a6348c7800f4a5fc41b4ec40df86d0e461ca3da85afb1  index.html
+          2e190f09f2d02b35efcad83f19ce491c69ecba10a38bbe93172994a8cb5cece6  sw.js
           173b36c05be97ba981034acb60268d123014d9f24023278f8223493d7393ce7f  manifest.webmanifest
           97cdff020c16e3d7a6b21ccff08279cb16f6d36f3bcc020b9caf01eab566ba6a  apple-touch-icon.png
           3f7ae8a29b179c3abbab3a54bbead6feda714920ab7190961e3a7ee15864d1c4  icon-192.png
           c8a4e6594dfcdae3e701d2f5ea282d64c4015054d3696a90f8f3267e24d8c410  icon-512.png
-          381c0a24da579bfcfa98fb303ff549a4621781ea9d7baacf89e0c2d3fb724441  README.txt
+          0ad3d770d262cab18b5ee18c053216a3bfa7f647bb57d1978fa5f5a6cfb5df3c  README.txt
           SHA256
           install -d _site
           install -m 0644 index.html sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png README.txt _site/
